@@ -57,7 +57,7 @@ export function NavigationMenuDemo() {
     // const isMobile = useIsMobile()
 
     return (
-        <div className="w-full">
+        <div className="w-full sticky top-0 backdrop-blur z-50 border-b bg-white/80 border-white">
             <div className="max-w-7xl mx-auto flex items-center justify-between py-4 px-6">
                 <GradedText grade={100} className="text-2xl font-semibold">
                     Cite Me
