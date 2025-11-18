@@ -7,43 +7,44 @@ import Image from "next/image";
 import { randomUUID } from "crypto";
 import { cn } from "@/lib/utils";
 import { Marquee } from "@/components/ui/marquee";
+import { OrbitingCircles } from "@/components/ui/orbiting-circles";
 
 const reviews = [
     {
-        name: "Sarah Chen",
-        username: "@sarahc_phd",
-        body: "As a researcher, I need to verify sources constantly. Cite Me has saved me hours every week and improved my work quality significantly.",
+        name: "Dr. Sarah Mitchell",
+        username: "@drsarahmitchell",
+        body: "Cite Me transformed my research workflow. The credibility scores help me quickly identify which sources need more investigation before citing them in my papers.",
         img: "https://avatar.vercel.sh/sarah",
     },
     {
-        name: "Marcus Johnson",
-        username: "@marcusj",
-        body: "Finally! A tool that helps me fact-check news articles before sharing them. No more awkward moments spreading misinformation.",
-        img: "https://avatar.vercel.sh/marcus",
+        name: "Alex Rivera",
+        username: "@alexnewsdesk",
+        body: "As a journalist, fact-checking is crucial. This tool catches questionable claims I might have missed and provides clear evidence ratings for each assertion.",
+        img: "https://avatar.vercel.sh/alex",
     },
     {
-        name: "Emily Watson",
-        username: "@emilywrites",
-        body: "Game-changer for journalism students. The source verification is incredibly accurate and the interface is so intuitive.",
+        name: "Emily Chen",
+        username: "@emilychen_student",
+        body: "Finally aced my essay! The detailed breakdown showing which parts of my argument were well-supported helped me strengthen my thesis significantly.",
         img: "https://avatar.vercel.sh/emily",
     },
     {
-        name: "David Lee",
-        username: "@davidlee_edu",
-        body: "I use Cite Me to teach my students critical thinking. It shows them exactly how to evaluate information credibility.",
+        name: "Prof. James Carter",
+        username: "@profcarter_edu",
+        body: "I recommend Cite Me to all my students. It teaches them to critically evaluate sources and understand the difference between opinion and verified fact.",
+        img: "https://avatar.vercel.sh/james",
+    },
+    {
+        name: "Maria Lopez",
+        username: "@maria_factcheck",
+        body: "The transparency is what sold me. For each claim, I can see exactly which sources support or contradict it, with clear explanations of the methodology.",
+        img: "https://avatar.vercel.sh/maria",
+    },
+    {
+        name: "David Wong",
+        username: "@davidwong_writer",
+        body: "My editor loves that I can now provide credibility scores alongside my articles. It adds an extra layer of trust and professionalism to my work.",
         img: "https://avatar.vercel.sh/david",
-    },
-    {
-        name: "Jessica Martinez",
-        username: "@jess_investigates",
-        body: "The confidence scores are spot-on. I've tested it against my own research and it's remarkably accurate at identifying weak claims.",
-        img: "https://avatar.vercel.sh/jessica",
-    },
-    {
-        name: "Tom Anderson",
-        username: "@tom_blogger",
-        body: "Best investment for content creators. My readers trust me more because every claim I make is backed by verified sources.",
-        img: "https://avatar.vercel.sh/tom",
     },
 ]
 
@@ -72,7 +73,7 @@ const ReviewCard = ({
             )}
         >
             <div className="flex flex-row items-center gap-2">
-                <img  className="rounded-full" width={32} height={32} alt="" src={img} />
+                <img className="rounded-full" width={32} height={32} alt="" src={img} />
                 <div className="flex flex-col">
                     <figcaption className="text-sm font-medium dark:text-white">
                         {name}
@@ -97,12 +98,12 @@ export default function Home() {
                             Cite Me
                         </GradedText>
                         <div className="text-lg my-5">
-                            Fight misinformation with confidence. Verify claims instantly using credible, research-backed sources.
+                            Verify claims and check facts instantly. Analyze any text to assess the credibility of its assertions with AI-powered source verification.
                         </div>
 
                         <div className="my-5 absolute w-full h-auto transition-all">
                             <Textarea
-                                placeholder="Type the information here to check the truth..."
+                                placeholder="Paste any text, article, or claim to verify its accuracy and get credibility scores..."
                                 className="overflow-y-auto placeholder:text-gray-500 transition-all min-h-20 max-h-[200px] h-auto w-full border-0 bg-gray-400/20 backdrop-blur-xs p-2 pl-4 resize-none focus:min-h-[200px] rounded-[20px]"
                             />
 
@@ -131,10 +132,10 @@ export default function Home() {
                     </div>
                     <div className="w-full md:w-1/2 text-white">
                         <h2 className="text-3xl font-bold mb-4">
-                            Verify Claims Instantly
+                            AI-Powered Fact Verification
                         </h2>
                         <p className="mb-6 leading-relaxed">
-                            Simply search a claim or topic, and our system connects you with reliable references — including expert organizations, well-established news outlets, and research-based sources. We filter out questionable content so you don&apos;t have to.
+                            Paste any text or claim you want to verify. Our advanced AI system automatically analyzes each statement, identifies key assertions, and cross-references them against trusted, authoritative sources to determine their accuracy.
                         </p>
                         <Link
                             href="#top"
@@ -160,10 +161,10 @@ export default function Home() {
                     </div>
                     <div className="w-full md:w-1/2 text-gray-900">
                         <h2 className="text-3xl font-bold mb-4">
-                            Get Confidence Scores
+                            Detailed Credibility Reports
                         </h2>
                         <p className="mb-6 leading-relaxed">
-                            Every claim deserves careful verification. Our advanced analysis examines each assertion in your text and provides a confidence score based on reliable sources. See exactly which statements are well-supported and which need more evidence.
+                            Receive comprehensive analysis with credibility scores for every assertion. Each claim is graded from 0 to 100 based on supporting evidence, source reliability, and factual accuracy. Understand exactly why each statement receives its score with transparent explanations.
                         </p>
                         <Link
                             href="#top"
@@ -179,20 +180,38 @@ export default function Home() {
             <section className="w-full bg-green-400 py-16 h-[800px] flex items-center justify-center">
                 <div className="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center gap-10">
                     <div className="w-full md:w-1/2 flex justify-center">
-                        <Image
-                            src="/images/section3.png"
-                            alt="Study with confidence"
-                            width={500}
-                            height={350}
-                            className="rounded-2xl shadow-lg object-cover"
-                        />
+                        <div className="relative flex h-[500px] w-[500px] items-center justify-center">
+                            <div className="text-2xl text-white font-bold">Cite Me</div>
+                            <OrbitingCircles iconSize={70} radius={90} duration={10}>
+                                <div className="h-15 w-15 rounded-full bg-white overflow-hidden outline-white outline-2">
+                                    <img src="/images/section3-1.png" alt="" className="" />
+                                </div>
+                                <div className="h-15 w-15 rounded-full bg-white overflow-hidden outline-white outline-2">
+                                    <img src="/images/section3-2.png" alt="" className="" />
+                                </div>
+                                <div className="h-15 w-15 rounded-full bg-white overflow-hidden outline-white outline-2">
+                                    <img src="/images/section3-3.png" alt="" className="" />
+                                </div>
+                                <div className="h-15 w-15 rounded-full bg-white overflow-hidden outline-white outline-2">
+                                    <img src="/images/section3-4.png" alt="" className="" />
+                                </div>
+                            </OrbitingCircles>
+                            <OrbitingCircles iconSize={70} radius={170} duration={20} reverse={true}>
+                                <div className="h-15 w-15 rounded-full bg-white overflow-hidden outline-white outline-2">
+                                    <img src="/images/section3-3.png" alt="" className="" />
+                                </div>
+                                <div className="h-15 w-15 rounded-full bg-white overflow-hidden outline-white outline-2">
+                                    <img src="/images/section3-4.png" alt="" className="" />
+                                </div>
+                            </OrbitingCircles>
+                        </div>
                     </div>
                     <div className="w-full md:w-1/2 text-white">
                         <h2 className="text-3xl font-bold mb-4">
-                            Make Informed Decisions
+                            Academic & Professional Ready
                         </h2>
                         <p className="mb-6 leading-relaxed">
-                            In a world where misinformation spreads fast, making informed choices is more important than ever. Cite Me empowers you to check the truth behind what you see online, ensuring the information you share is accurate and trustworthy.
+                            Perfect for students, researchers, journalists, and professionals. Get properly formatted citations for each verified source. Use our detailed reports to strengthen your academic papers, news articles, or business documents with credible, well-sourced information.
                         </p>
                         <Link
                             href="#top"
@@ -210,7 +229,7 @@ export default function Home() {
                     <div className="w-full h-full relative">
 
                         <h2 className="text-3xl font-bold mb-4 text-center text-gray-900">
-                            What Our Users Say
+                            Trusted by Researchers, Students & Journalists
                         </h2>
                         <div className="relative flex w-full flex-col items-center justify-center overflow-hidden ">
 

@@ -13,7 +13,7 @@ import {
     NavigationMenuTrigger,
     navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
-import {GradedText} from "@/components/ui/graded-text";
+import { GradedText } from "@/components/ui/graded-text";
 
 const components: { title: string; href: string; description: string }[] = [
     {
@@ -59,9 +59,11 @@ export function NavigationMenuDemo() {
     return (
         <div className="w-full sticky top-0 backdrop-blur z-50 border-b bg-white/80 border-white">
             <div className="max-w-7xl mx-auto flex items-center justify-between py-4 px-6">
-                <GradedText grade={100} className="text-2xl font-semibold">
-                    Cite Me
-                </GradedText>
+                <Link href="/">
+                    <GradedText grade={100} className="text-2xl font-semibold">
+                        Cite Me
+                    </GradedText>
+                </Link>
                 <NavigationMenu viewport={false}>
                     <NavigationMenuList className="flex-wrap">
                         <NavigationMenuItem>
@@ -202,11 +204,11 @@ export function NavigationMenuDemo() {
 }
 
 function ListItem({
-                      title,
-                      children,
-                      href,
-                      ...props
-                  }: React.ComponentPropsWithoutRef<"li"> & { href: string }) {
+    title,
+    children,
+    href,
+    ...props
+}: React.ComponentPropsWithoutRef<"li"> & { href: string }) {
     return (
         <li {...props}>
             <NavigationMenuLink asChild>
