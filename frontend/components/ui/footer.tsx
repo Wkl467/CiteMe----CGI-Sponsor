@@ -3,7 +3,7 @@ import { Icon } from "@iconify/react";
 
 export function Footer() {
     return (
-        <footer className="w-full bg-slate-900 text-white">
+        <footer className="w-full bg-slate-900 text-white z-50 relative">
             <div className="max-w-6xl mx-auto px-4 py-12">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                     {/* Brand Column */}

@@ -2,6 +2,7 @@
 import "./globals.css";
 import * as React from "react"
 import {NavigationMenuDemo} from "@/components/ui/nav";
+import {Footer} from "@/components/ui/footer";
 
 export default function Home({
     children,
@@ -9,12 +10,13 @@ export default function Home({
     children: React.ReactNode
 }) {
     return (
-    <html>
+    <html className="scroll-smooth">
         <body>
             <NavigationMenuDemo/>
             <div>
                 {children}
             </div>
+            <Footer/>
         </body>
     </html>
     )

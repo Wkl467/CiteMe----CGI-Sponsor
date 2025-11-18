@@ -42,7 +42,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
   const assertionScores = data.assertionDetails.map(d => d.confidenceScore)
   const scoreDistribution = calculateScoreDistribution(assertionScores)
   
-  // 滚动到指定断言的函数
+  // Function to scroll to a specific assertion
   const scrollToAssertion = (assertionId: string) => {
     const element = document.getElementById(assertionId)
     if (element) {
@@ -54,7 +54,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
 
   return (
     <div className="relative z-10 container mx-auto px-4 py-12 max-w-5xl">
-      {/* 头部标题 */}
+      {/* Header Section */}
       <div className="text-center mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-linear-to-r from-green-600 to-green-600 dark:from-green-400 dark:to-green-400">
           Credibility Analysis Report
@@ -64,7 +64,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         </p>
       </div>
 
-      {/* 总分卡片 */}
+      {/* Overall Score Card */}
       <div className="mb-12 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-100">
         <div className="relative group">
           <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-500"></div>
@@ -81,7 +81,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
               
               <div className="flex items-center gap-6">
                 <div className="relative">
-                  {/* 圆形进度环 */}
+                  {/* Circular Progress Ring */}
                   <svg className="w-32 h-32 md:w-40 md:h-40 transform -rotate-90" viewBox="0 0 160 160">
                     <circle
                       cx="80"
@@ -157,7 +157,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         </div>
       </div>
 
-      {/* 文本分析卡片 */}
+      {/* Text Analysis Card */}
       <div className="mb-12 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
         <div className="relative group">
           <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-20 group-hover:opacity-30 transition duration-500"></div>
@@ -207,7 +207,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                             <div className="text-slate-400 text-xs italic">
                               Click to see full analysis
                             </div>
-                            {/* 箭头 */}
+                            {/* Arrow pointer */}
                             <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px">
                               <div className="border-8 border-transparent border-t-slate-900 dark:border-t-slate-800"></div>
                             </div>
@@ -221,7 +221,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
               </div>
             </div>
 
-            {/* 图例 - 从大到小排列 */}
+            {/* Legend - ordered from high to low */}
             <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
               <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
                 Confidence Score Legend:
@@ -241,7 +241,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         </div>
       </div>
 
-      {/* 详细分析部分 */}
+      {/* Detailed Analysis Section */}
       <div className="space-y-6 animate-in fade-in slide-in-from-bottom-7 duration-700 delay-300">
         <h2 className="text-2xl font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-3">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
@@ -281,7 +281,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                 </div>
               </div>
 
-              {/* 分数解释 */}
+              {/* Score Explanation */}
               <div className="mb-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
                 <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
@@ -294,7 +294,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                 </p>
               </div>
 
-              {/* 证据 */}
+              {/* Evidence */}
               <div className="mb-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
                 <h4 className="text-sm font-semibold text-green-800 dark:text-green-300 mb-2 flex items-center gap-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
@@ -307,7 +307,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                 </p>
               </div>
 
-              {/* 引用来源 */}
+              {/* Citation Sources */}
               <div>
                 <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
@@ -329,7 +329,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         ))}
       </div>
 
-      {/* 底部说明 */}
+      {/* Bottom Information */}
       <div className="mt-12 text-center text-sm text-muted-foreground animate-in fade-in duration-700 delay-400">
         <p>
           Numbers in superscript indicate the confidence score for each assertion.
