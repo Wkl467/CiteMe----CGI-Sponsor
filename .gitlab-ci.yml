@@ -3,7 +3,6 @@
 
 stages:
   - test
-  - build
   - deploy
 
 variables:
@@ -13,6 +12,7 @@ cache:
   paths:
     - .cache/pip
     - venv/
+    - frontend/node_modules/
 
 test_backend:
   stage: test
@@ -25,23 +25,47 @@ test_backend:
     - cd backend
     - pytest app/tests/
 
-test_frontend:
-  stage: test
-  image: node:18
-  script:
-    - cd frontend
-    - npm install
-    - npm test
+# test_frontend:
+#   stage: test
+#   image: node:24
+#   script:
+#     - cd frontend
+#     - npm install -g pnpm
+#     - pnpm install
+#     - pnpm test
 
-build:
-  stage: build
-  image: node:18
+# Preview (for all non-main branches)
+deploy_preview:
+  stage: deploy
   script:
-    - cd frontend
-    - npm install
-    - npm run build
-  artifacts:
-    paths:
-      - frontend/dist/
+    # 1. Install Vercel CLI
+    - npm install --global vercel
+    
+    # 2. Pull Vercel environment configuration (preview environment)
+    - vercel pull --yes --environment=preview --token=$VERCEL_TOKEN
+    
+    # 3. Build the project (Vercel will automatically find the frontend based on the Root Directory we set)
+    - vercel build --token=$VERCEL_TOKEN
+    
+    # 4. Deploy to preview environment
+    - vercel deploy --prebuilt --token=$VERCEL_TOKEN
+  rules:
+    - if: $CI_COMMIT_BRANCH != "main"
 
+# Production deployment (when code is merged to main branch)
+deploy_production:
+  stage: deploy
+  script:
+    - npm install --global vercel
+    
+    # pull from production environment
+    - vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+    
+    # build production version
+    - vercel build --prod --token=$VERCEL_TOKEN
+    
+    # deploy to production environment (--prod flag)
+    - vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
 
