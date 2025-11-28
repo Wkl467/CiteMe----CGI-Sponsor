@@ -1,96 +1,111 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { GradedText } from "@/components/ui/graded-text"
-import { 
-  getScoreTextColor, 
-  getScoreBgColor, 
+import * as React from "react";
+import { GradedText } from "@/components/ui/graded-text";
+import {
+  getScoreTextColor,
+  getScoreBgColor,
   getScoreGrade,
   calculateScoreDistribution,
-  GRADE_THRESHOLDS
-} from "@/lib/grading-system"
+  GRADE_THRESHOLDS,
+} from "@/lib/grading-system";
 
 interface AssertionDetail {
-  id: string
-  text: string
-  confidenceScore: number
-  sources: string[]
-  explanation: string
-  evidence: string
+  id: string;
+  text: string;
+  confidenceScore: number;
+  sources: string[];
+  explanation: string;
+  evidence: string;
 }
 
 interface SentenceSegment {
-  text: string
-  isAssertion?: boolean
-  confidenceScore?: number
-  assertionId?: string
+  text: string;
+  isAssertion?: boolean;
+  confidenceScore?: number;
+  assertionId?: string;
 }
 
 interface ResultData {
-  totalScore: number
-  segments: SentenceSegment[]
-  assertionDetails: AssertionDetail[]
+  totalScore: number;
+  segments: SentenceSegment[];
+  assertionDetails: AssertionDetail[];
 }
 
 interface ResultClientProps {
-  rid: string
-  data: ResultData
+  rid: string;
+  data: ResultData;
 }
 
 export default function ResultClient({ rid, data }: ResultClientProps) {
-  // Calculate score distribution
-  const assertionScores = data.assertionDetails.map(d => d.confidenceScore)
-  const scoreDistribution = calculateScoreDistribution(assertionScores)
+  const assertionScores = data.assertionDetails.map(
+    (d) => d.confidenceScore
+  );
+  const scoreDistribution =
+    calculateScoreDistribution(assertionScores);
+
   
-  // 滚动到指定断言的函数
   const scrollToAssertion = (assertionId: string) => {
-    const element = document.getElementById(assertionId)
+    const element = document.getElementById(assertionId);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      element.classList.add('highlight-flash')
-      setTimeout(() => element.classList.remove('highlight-flash'), 2000)
+      element.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      element.classList.add("highlight-flash");
+      setTimeout(
+        () => element.classList.remove("highlight-flash"),
+        2000
+      );
     }
-  }
+  };
 
   return (
     <div className="relative z-10 container mx-auto px-4 py-12 max-w-5xl">
-      {/* 头部标题 */}
+      {/* TITLE */}
       <div className="text-center mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-linear-to-r from-green-600 to-green-600 dark:from-green-400 dark:to-green-400">
+        <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-linear-to-r from-green-600 to-green-600">
           Credibility Analysis Report
         </h1>
         <p className="text-muted-foreground text-lg">
-          Result ID: <span className="font-mono text-foreground">{rid}</span>
+          Result ID:{" "}
+          <span className="font-mono text-foreground">
+            {rid}
+          </span>
         </p>
       </div>
 
-      {/* 总分卡片 */}
+      {/* OVERALL SCORE CARD */}
       <div className="mb-12 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-100">
         <div className="relative group">
-          <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-500"></div>
-          <div className="relative bg-white dark:bg-slate-900 rounded-2xl p-8 md:p-12 shadow-xl border border-slate-200 dark:border-slate-800">
+          <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-30 group-hover:opacity-50 transition"></div>
+
+          <div className="relative bg-white dark:bg-slate-900 rounded-2xl p-8 md:p-12 shadow-xl border">
             <div className="flex flex-col md:flex-row items-center justify-between gap-8">
               <div className="flex-1 text-center md:text-left">
-                <h2 className="text-2xl font-semibold mb-2 text-slate-700 dark:text-slate-200">
+                <h2 className="text-2xl font-semibold mb-2">
                   Overall Credibility Score
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Weighted average of all assertion confidence scores
+                  Weighted average across all assertions
                 </p>
               </div>
-              
+
               <div className="flex items-center gap-6">
                 <div className="relative">
-                  {/* 圆形进度环 */}
-                  <svg className="w-32 h-32 md:w-40 md:h-40 transform -rotate-90" viewBox="0 0 160 160">
+                  {/* SCORE CIRCLE */}
+                  <svg
+                    className="w-32 h-32 md:w-40 md:h-40 transform -rotate-90"
+                    viewBox="0 0 160 160"
+                  >
                     <circle
                       cx="80"
                       cy="80"
                       r="70"
                       stroke="currentColor"
                       strokeWidth="12"
+                      className="text-slate-200"
                       fill="none"
-                      className="text-slate-200 dark:text-slate-800"
                     />
                     <circle
                       cx="80"
@@ -98,195 +113,148 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                       r="70"
                       stroke="currentColor"
                       strokeWidth="12"
-                      fill="none"
                       strokeLinecap="round"
-                      className={getScoreTextColor(data.totalScore)}
+                      className={getScoreTextColor(
+                        data.totalScore
+                      )}
+                      fill="none"
                       strokeDasharray={`${2 * Math.PI * 70}`}
-                      strokeDashoffset={`${2 * Math.PI * 70 * (1 - data.totalScore / 100)}`}
+                      strokeDashoffset={`${
+                        2 *
+                        Math.PI *
+                        70 *
+                        (1 - data.totalScore / 100)
+                      }`}
                     />
                   </svg>
+
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className={`text-5xl font-bold ${getScoreTextColor(data.totalScore)}`}>
+                    <span
+                      className={`text-5xl font-bold ${getScoreTextColor(
+                        data.totalScore
+                      )}`}
+                    >
                       {data.totalScore.toFixed(1)}
                     </span>
-                    <span className="text-sm text-muted-foreground mt-1">Grade {getScoreGrade(data.totalScore)}</span>
+                    <span className="text-sm text-muted-foreground mt-1">
+                      Grade {getScoreGrade(data.totalScore)}
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Score Distribution Section */}
-            <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
-              <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-4">
+            {/* DISTRIBUTION */}
+            <div className="mt-6 pt-6 border-t">
+              <h3 className="text-lg font-semibold mb-4">
                 Assertion Score Distribution
               </h3>
+
               <div className="space-y-3">
                 {scoreDistribution.map((dist) => (
-                  <div key={dist.letter} className="flex items-center gap-4">
+                  <div
+                    key={dist.letter}
+                    className="flex items-center gap-4"
+                  >
                     <div className="flex items-center gap-2 min-w-[120px]">
-                      <div className={`w-3 h-3 rounded-full ${dist.bgColor}`}></div>
-                      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      <div
+                        className={`w-3 h-3 rounded-full ${dist.bgColor}`}
+                      ></div>
+                      <span className="text-sm font-medium">
                         Grade {dist.letter}
                       </span>
                     </div>
+
                     <div className="flex-1">
-                      <div className="relative h-5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div className="h-5 bg-slate-100 rounded-full overflow-hidden">
                         <div
-                          className={`h-full ${dist.bgColor} transition-all duration-500 ease-out flex items-center justify-end pr-2 w-[${dist.percentage}%]`}
-                          style={{width:dist.percentage+"%"}}
-                        > 
-                            <span className="text-xs font-semibold text-white">
+                          className={`h-full ${dist.bgColor}`}
+                          style={{
+                            width: `${dist.percentage}%`,
+                          }}
+                        >
+                          <span className="text-xs font-semibold text-white pr-2 float-right">
                             {dist.percentage.toFixed(1)}%
-                            </span>
+                          </span>
                         </div>
                       </div>
                     </div>
-                    <div className="min-w-20 text-right">
-                      <span className="text-sm text-slate-600 dark:text-slate-400">
-                        {dist.count} {dist.count === 1 ? 'assertion' : 'assertions'}
-                      </span>
+
+                    <div className="min-w-20 text-right text-sm text-slate-600">
+                      {dist.count} assertions
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Distribution based on {assertionScores.length} total assertions in the text.
-              </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 文本分析卡片 */}
-      <div className="mb-12 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
+      {/* TEXT ANALYSIS */}
+      <div className="mb-12">
         <div className="relative group">
-          <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-20 group-hover:opacity-30 transition duration-500"></div>
-          <div className="relative bg-white dark:bg-slate-900 rounded-2xl p-8 md:p-12 shadow-xl border border-slate-200 dark:border-slate-800">
-            <h2 className="text-2xl font-semibold mb-6 text-slate-700 dark:text-slate-200 flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                </svg>
-              </span>
+          <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-20"></div>
+
+          <div className="relative bg-white dark:bg-slate-900 rounded-2xl p-8 shadow-xl">
+            <h2 className="text-2xl font-semibold mb-6">
               Text Analysis
             </h2>
-            
-            <div className="prose prose-lg dark:prose-invert max-w-none">
-              <div className="leading-relaxed text-lg text-slate-700 dark:text-slate-300 space-y-1">
-                {data.segments.map((segment, index) => {
-                  if (segment.isAssertion && segment.confidenceScore !== undefined && segment.assertionId) {
-                    const detail = data.assertionDetails.find(d => d.id === segment.assertionId)
-                    return (
-                      <span
-                        key={index}
-                        className="group/tooltip relative inline-block"
-                      >
-                        <button
-                          onClick={() => scrollToAssertion(segment.assertionId!)}
-                          className="text-left"
-                        >
-                          <GradedText
-                            grade={segment.confidenceScore}
-                            color="auto"
-                            showUnderline={true}
-                            className="transition-all duration-200 hover:scale-105 cursor-pointer"
-                          >
-                            {segment.text}
-                          </GradedText>
-                        </button>
-                        {/* Tooltip */}
-                        {detail && (
-                          <div className="invisible group-hover/tooltip:visible absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-80 p-4 bg-slate-900 dark:bg-slate-800 text-white text-sm rounded-lg shadow-xl border border-slate-700">
-                            <div className="font-semibold mb-2 flex items-center gap-2">
-                              <span className={`inline-block w-2 h-2 rounded-full ${getScoreBgColor(detail.confidenceScore)}`}></span>
-                              Confidence: {detail.confidenceScore}%
-                            </div>
-                            <div className="text-slate-300 mb-2">
-                              <strong>Evidence:</strong> {detail.evidence}
-                            </div>
-                            <div className="text-slate-400 text-xs italic">
-                              Click to see full analysis
-                            </div>
-                            {/* 箭头 */}
-                            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px">
-                              <div className="border-8 border-transparent border-t-slate-900 dark:border-t-slate-800"></div>
-                            </div>
-                          </div>
-                        )}
-                      </span>
-                    )
-                  }
-                  return <span key={index}>{segment.text}</span>
-                })}
-              </div>
-            </div>
 
-            {/* 图例 - 从大到小排列 */}
-            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
-                Confidence Score Legend:
-              </h3>
-              <div className="flex flex-wrap gap-4">
-                {GRADE_THRESHOLDS.map((threshold) => (
-                  <div key={threshold.letter} className="flex items-center gap-2">
-                    <div className={`w-3 h-3 rounded-full ${threshold.bgColor}`}></div>
-                    <span className="text-sm text-muted-foreground">
-                      {threshold.label} ({threshold.letter})
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <div className="text-lg leading-relaxed space-y-1">
+              {data.segments.map((segment, index) => {
+                if (
+                  segment.isAssertion &&
+                  segment.confidenceScore &&
+                  segment.assertionId
+                ) {
+                  return (
+                    <button
+                      key={index}
+                      onClick={() =>
+                        scrollToAssertion(segment.assertionId!)
+                      }
+                      className="inline-block text-left"
+                    >
+                      <GradedText
+                        grade={segment.confidenceScore}
+                        showUnderline={true}
+                      >
+                        {segment.text}
+                      </GradedText>
+                    </button>
+                  );
+                }
+
+                return <span key={index}>{segment.text}</span>;
+              })}
             </div>
           </div>
         </div>
       </div>
 
-      {/* 详细分析部分 */}
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-7 duration-700 delay-300">
-        <h2 className="text-2xl font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z" />
-            </svg>
-          </span>
+      {/* ASSERTION DETAILS */}
+      <div className="space-y-6">
+        <h2 className="text-2xl font-semibold">
           Detailed Assertion Analysis
         </h2>
 
-        {data.assertionDetails.map((detail, index) => (
+        {data.assertionDetails.map((detail, idx) => (
           <div
             key={detail.id}
             id={detail.id}
             className="relative group scroll-mt-24"
           >
-            <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-xl blur opacity-0 group-hover:opacity-20 transition duration-500"></div>
-            <div className="relative bg-white dark:bg-slate-900 rounded-xl p-6 md:p-8 shadow-lg border border-slate-200 dark:border-slate-800 transition-all duration-300">
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      ASSERTION #{index + 1}
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-semibold text-slate-800 dark:text-slate-100">
-                    &ldquo;{detail.text}&rdquo;
-                  </h3>
-                </div>
-                <div className="flex flex-col items-center gap-1 min-w-20">
-                  <div className={`text-4xl font-bold ${getScoreTextColor(detail.confidenceScore)}`}>
-                    {detail.confidenceScore}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {getScoreGrade(detail.confidenceScore)} Grade
-                  </div>
-                </div>
-              </div>
+            <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-xl blur opacity-0 group-hover:opacity-20"></div>
 
-              {/* 分数解释 */}
+            <div className="relative bg-white dark:bg-slate-900 rounded-xl p-6 shadow-lg border">
+              <h3 className="text-xl font-semibold mb-2">
+                “{detail.text}”
+              </h3>
+
+              {/* EXPLANATION */}
               <div className="mb-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
-                <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-                  </svg>
+                <h4 className="text-sm font-semibold mb-2">
                   Explanation
                 </h4>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -294,12 +262,9 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                 </p>
               </div>
 
-              {/* 证据 */}
+              {/* EVIDENCE */}
               <div className="mb-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                <h4 className="text-sm font-semibold text-green-800 dark:text-green-300 mb-2 flex items-center gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+                <h4 className="text-sm font-semibold mb-2 text-green-800 dark:text-green-300">
                   Evidence
                 </h4>
                 <p className="text-sm text-green-900 dark:text-green-200">
@@ -307,18 +272,20 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                 </p>
               </div>
 
-              {/* 引用来源 */}
+              {/* SOURCES */}
               <div>
-                <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                  </svg>
+                <h4 className="text-sm font-semibold mb-2">
                   Sources
                 </h4>
                 <ul className="space-y-2">
                   {detail.sources.map((source, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400">
-                      <span className="text-green-600 dark:text-green-400 mt-0.5">•</span>
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2 text-sm"
+                    >
+                      <span className="text-green-600 mt-0.5">
+                        •
+                      </span>
                       <span>{source}</span>
                     </li>
                   ))}
@@ -329,32 +296,24 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         ))}
       </div>
 
-      {/* 底部说明 */}
-      <div className="mt-12 text-center text-sm text-muted-foreground animate-in fade-in duration-700 delay-400">
+      {/* Footer */}
+      <div className="mt-12 text-center text-sm text-muted-foreground">
         <p>
-          Numbers in superscript indicate the confidence score for each assertion.
-        </p>
-        <p className="mt-2">
-          Hover over highlighted text to see evidence, click to jump to detailed analysis.
+          Hover highlighted statements for evidence, click to
+          scroll to deeper analysis.
         </p>
       </div>
 
-      <style jsx>{`
+      {/* Flash animation */}
+      <style>{`
         @keyframes highlight-flash {
           0%, 100% { background-color: transparent; }
-          50% { background-color: rgba(34, 197, 94, 0.2); }
+          50% { background-color: rgba(34, 197, 94, 0.25); }
         }
         .highlight-flash {
-          animation: highlight-flash 2s ease-in-out;
+          animation: highlight-flash 1.5s ease-in-out;
         }
-        
-        /* Dynamic width for distribution bars */
-        ${scoreDistribution.map((dist) => `
-          [data-width="${dist.percentage}"] {
-            width: ${dist.percentage}%;
-          }
-        `).join('\n')}
       `}</style>
     </div>
-  )
+  );
 }
