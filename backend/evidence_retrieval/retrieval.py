@@ -1,68 +1,43 @@
-import asyncio
-import json
-import os
-from typing import Dict, List, TypedDict
+from typing import List, Dict
+from groq import Groq
 
-import torch
-from sentence_transformers import SentenceTransformer, util
+client = Groq(api_key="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")
 
-"""
-Loads FEVER dataset, embeds FEVER claims with Sentence Transformers, and retrieves closest matching evidence
-to input claim
-"""
+async def retrieve_references(claims: List[str], settings=None) -> Dict[str, List[Dict[str, str]]]:
+    results = {}
 
-RETRIEVER = 'all-MiniLM-L6-v2'
-DATASET_SIZE = 5000
-
-BASE_DIR = os.path.dirname(__file__)
-FEVER_DIR = os.path.join(BASE_DIR, "fever_datasets")
-
-
-class Reference(TypedDict):
-    title: str
-    url: str
-    snippet: str
-
-
-retriever_model = SentenceTransformer(RETRIEVER)
-
-
-def load_fever_file(path):
-    data = []
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            try:
-                data.append(json.loads(line))
-            except Exception:
-                continue
-    return data
-
-
-train_data = load_fever_file(os.path.join(FEVER_DIR, "train.jsonl"))
-dev_data = load_fever_file(os.path.join(FEVER_DIR, "shared_task_dev.jsonl"))
-
-texts = [item.get("claim", "") for item in train_data[:DATASET_SIZE]]
-embeddings = retriever_model.encode(texts, convert_to_tensor=True)
-
-
-async def semantic_search(query: str, k: int = 3) -> List[Reference]:
-    query_embedding = retriever_model.encode(query, convert_to_tensor=True)
-    hits = util.semantic_search(query_embedding, embeddings, top_k=k)[0]
-
-    references = []
-    for hit in hits:
-        doc_id = hit['corpus_id']
-        references.append({
-            "title": "verified fact",
-            "url": f"fever_verified://fact-{doc_id}",
-            "snippet": texts[doc_id]
-        })
-
-    return references
-
-
-async def retrieve_references(claims: List[str], settings: any = None) -> Dict[str, List[Reference]]:
-    all_references = {}
     for claim in claims:
-        all_references[claim] = await semantic_search(claim)
-    return all_references
+        try:
+            response = client.chat.completions.create(
+                messages=[
+                    {"role": "system", "content": "You are a precise and objective scientific assistant."},
+                    {"role": "user", "content":
+                        f"Answer with only 'True', 'False', or 'Undetermined'. "
+                        f"Add a short one or two sentence explanation.\n"
+                        f"Then provide three reputable source URLs supporting your answer.\n\n"
+                        f"Question: {claim}"
+                    }
+                ],
+                model="llama-3.3-70b-versatile"
+            )
+
+            answer = response.choices[0].message.content
+
+            results[claim] = [{
+                "title": "groq_analysis",
+                "url": "groq://result",
+                "snippet": answer
+            }]
+
+        except Exception as e:
+            results[claim] = [{
+                "title": "groq_error",
+                "url": "groq://error",
+                "snippet": str(e)
+            }]
+
+    return results
+
+
+
+
