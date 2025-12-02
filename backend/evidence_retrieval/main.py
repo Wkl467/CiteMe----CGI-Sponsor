@@ -1,7 +1,6 @@
 import os
 import sys
 
-# Add current directory to path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from typing import Dict, List
@@ -10,12 +9,12 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-import retrieval
+import groq_retrieval
 import scoring
 from config import Settings, get_settings
+from groq_doc_analysis import DocumentAnalyzer
 
 
-# Request/Response Models
 class RetrievalRequest(BaseModel):
     claims: List[str]
 
@@ -32,12 +31,13 @@ class RetrievalResponse(BaseModel):
     retrieved_references: List[ReferenceModel]
 
 
-# FastAPI App
 app = FastAPI(
     title="CiteMe Backend API",
     description="Pipeline",
     version="1.0.0",
 )
+
+doc_analyzer = DocumentAnalyzer(api_key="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")
 
 app.add_middleware(
     CORSMiddleware,
@@ -48,7 +48,6 @@ app.add_middleware(
 )
 
 
-# Routes
 @app.get("/")
 def root():
     return {"status": "CiteMe is running!"}
@@ -59,14 +58,27 @@ async def handle_retrieval(
     request: RetrievalRequest,
     settings: Settings = Depends(get_settings),
 ):
-    # Retrieve references for all claims
-    retrieval_result = await retrieval.retrieve_references(request.claims, settings)
+    retrieval_result = await groq_retrieval.retrieve_references(request.claims, settings)
 
-    # Process each claim and calculate truth scores
     final_results = []
+
     for claim in request.claims:
-        references = retrieval_result.get(claim, [])
-        score_result = scoring.calculate_truth_score(claim, references)
+        retrieved_refs = retrieval_result.get(claim, [])
+
+        doc_analysis = doc_analyzer.analyze_document(
+            document_content=str(retrieved_refs),
+            claim=claim,
+        )
+
+        doc_ref = {
+            "title": "groq_doc_analysis",
+            "url": "groq://doc-analysis",
+            "snippet": doc_analysis["full_response"]
+        }
+
+        combined_references = retrieved_refs + [doc_ref]
+
+        score_result = scoring.calculate_truth_score(claim, combined_references)
 
         final_results.append(
             ReferenceModel(
@@ -74,8 +86,9 @@ async def handle_retrieval(
                 truth_score=score_result["truth_score"],
                 verdict=score_result["verdict"],
                 best_evidence=score_result["best_evidence"],
-                references=references,
+                references=combined_references,
             )
         )
 
     return RetrievalResponse(retrieved_references=final_results)
+
