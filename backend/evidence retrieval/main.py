@@ -41,7 +41,24 @@ def root():
 
 @app.post("/retrieve-references", response_model=RetrievalResponse)
 async def handle_retrieval(request: RetrievalRequest, settings: Settings = Depends(get_settings)):
-    retrieval_result = await retrieval .retrieve_references(request.claims, settings)
+    # Use Tavily-based retrieval (now in retrieval.py)
+    retrieval_result = await retrieval.retrieve_references(request.claims, settings)
     final_results = []
+
     for claim in request.claims:
         references = retrieval_result.get(claim, [])
+
+        # Calculate truth score based on retrieved evidence
+        score_result = scoring.calculate_truth_score(claim, references)
+
+        final_results.append(
+            ReferenceModel(
+                claim=claim,
+                truth_score=score_result["truth_score"],
+                verdict=score_result["verdict"],
+                best_evidence=score_result["best_evidence"],
+                references=references,
+            )
+        )
+
+    return RetrievalResponse(retrieved_references=final_results)
