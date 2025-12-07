@@ -2,13 +2,14 @@ import argparse
 import os
 from typing import List, Dict
 import asyncio
+import llm_scoring
 
-import retrieval
 import scoring
+import retrieval
 
 
 def run_once(claim: str, top_k: int, sample_size: int, verbose: bool = False) -> None:
-    # Use Tavily API for evidence retrieval
+    # Use Tavily for retrieval
     results_map = retrieval.retrieve_references_sync([claim], settings={"top_k": top_k})
     refs: List[Dict[str, str]] = results_map.get(claim, [])
 
@@ -16,9 +17,17 @@ def run_once(claim: str, top_k: int, sample_size: int, verbose: bool = False) ->
 
     if verbose:
         print("\n=== DEBUG: Scoring Details ===")
-        for detail in score.get("details", []):
-            print(f"Entailment: {detail['entailment']:.3f}, Contradiction: {detail['contradiction']:.3f}, Neutral: {detail['neutral']:.3f}")
-            print(f"  -> Candidate Score: {detail['candidate_score']}, Verdict: {detail['candidate_verdict']}, Certainty: {detail['certainty']}")
+        for i, detail in enumerate(score.get("details", []), 1):
+            # Check if it's NLI scoring (has entailment) or LLM scoring (has llm_response)
+            if 'entailment' in detail:
+                print(f"Evidence {i}:")
+                print(f"  Entailment: {detail['entailment']:.3f}, Contradiction: {detail['contradiction']:.3f}, Neutral: {detail['neutral']:.3f}")
+                # Check if old-style details with candidate_score exist
+                if 'candidate_score' in detail:
+                    print(f"  -> Candidate Score: {detail['candidate_score']}, Verdict: {detail['candidate_verdict']}, Certainty: {detail['certainty']}")
+            elif 'llm_response' in detail:
+                print(f"LLM Response:\n{detail['llm_response']}")
+                print(f"  -> Verdict: {detail['verdict']}, Confidence: {detail['confidence']}")
         print()
 
     print("\n=== Claim ===")
@@ -63,3 +72,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
