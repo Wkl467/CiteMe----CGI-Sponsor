@@ -9,10 +9,9 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-import groq_retrieval
+import retrieval
 import scoring
 from config import Settings, get_settings
-from groq_doc_analysis import DocumentAnalyzer
 
 
 class RetrievalRequest(BaseModel):
@@ -21,9 +20,9 @@ class RetrievalRequest(BaseModel):
 
 class ReferenceModel(BaseModel):
     claim: str
-    truth_score: float
     verdict: str
-    best_evidence: str
+    truth_score: float
+    reasoning: str
     references: List[Dict[str, str]]
 
 
@@ -36,8 +35,6 @@ app = FastAPI(
     description="Pipeline",
     version="1.0.0",
 )
-
-doc_analyzer = DocumentAnalyzer(api_key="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")
 
 app.add_middleware(
     CORSMiddleware,
@@ -54,39 +51,26 @@ def root():
 
 
 @app.post("/retrieve-references", response_model=RetrievalResponse)
-async def handle_retrieval(
-    request: RetrievalRequest,
-    settings: Settings = Depends(get_settings),
-):
-    retrieval_result = await groq_retrieval.retrieve_references(request.claims, settings)
+async def handle_retrieval(request: RetrievalRequest):
+    # Retrieve evidence using Tavily
+    retrieval_result = await retrieval.retrieve_references(request.claims)
 
     final_results = []
 
     for claim in request.claims:
+        # Get references for this claim
         retrieved_refs = retrieval_result.get(claim, [])
 
-        doc_analysis = doc_analyzer.analyze_document(
-            document_content=str(retrieved_refs),
-            claim=claim,
-        )
-
-        doc_ref = {
-            "title": "groq_doc_analysis",
-            "url": "groq://doc-analysis",
-            "snippet": doc_analysis["full_response"]
-        }
-
-        combined_references = retrieved_refs + [doc_ref]
-
-        score_result = scoring.calculate_truth_score(claim, combined_references)
+        # Calculate truth score and verdict using LLM
+        score_result = scoring.check_claim(claim, retrieved_refs)
 
         final_results.append(
             ReferenceModel(
                 claim=claim,
-                truth_score=score_result["truth_score"],
                 verdict=score_result["verdict"],
-                best_evidence=score_result["best_evidence"],
-                references=combined_references,
+                truth_score=score_result["truth_score"],
+                reasoning=score_result["reasoning"],
+                references=retrieved_refs,
             )
         )
 
