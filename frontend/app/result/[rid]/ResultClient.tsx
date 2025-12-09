@@ -45,6 +45,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
     calculateScoreDistribution(assertionScores);
 
   
+  // Function to scroll to a specific assertion
   const scrollToAssertion = (assertionId: string) => {
     const element = document.getElementById(assertionId);
     if (element) {
@@ -62,7 +63,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
 
   return (
     <div className="relative z-10 container mx-auto px-4 py-12 max-w-5xl">
-      {/* TITLE */}
+      {/* Header Section */}
       <div className="text-center mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-linear-to-r from-green-600 to-green-600">
           Credibility Analysis Report
@@ -75,7 +76,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         </p>
       </div>
 
-      {/* OVERALL SCORE CARD */}
+      {/* Overall Score Card */}
       <div className="mb-12 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-100">
         <div className="relative group">
           <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-30 group-hover:opacity-50 transition"></div>
@@ -93,11 +94,8 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
 
               <div className="flex items-center gap-6">
                 <div className="relative">
-                  {/* SCORE CIRCLE */}
-                  <svg
-                    className="w-32 h-32 md:w-40 md:h-40 transform -rotate-90"
-                    viewBox="0 0 160 160"
-                  >
+                  {/* Circular Progress Ring */}
+                  <svg className="w-32 h-32 md:w-40 md:h-40 transform -rotate-90" viewBox="0 0 160 160">
                     <circle
                       cx="80"
                       cy="80"
@@ -191,8 +189,8 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         </div>
       </div>
 
-      {/* TEXT ANALYSIS */}
-      <div className="mb-12">
+      {/* Text Analysis Card */}
+      <div className="mb-12 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
         <div className="relative group">
           <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-2xl blur opacity-20"></div>
 
@@ -200,6 +198,72 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
             <h2 className="text-2xl font-semibold mb-6">
               Text Analysis
             </h2>
+            
+            <div className="prose prose-lg dark:prose-invert max-w-none">
+              <div className="leading-relaxed text-lg text-slate-700 dark:text-slate-300 space-y-1">
+                {data.segments.map((segment, index) => {
+                  if (segment.isAssertion && segment.confidenceScore !== undefined && segment.assertionId) {
+                    const detail = data.assertionDetails.find(d => d.id === segment.assertionId)
+                    return (
+                      <span
+                        key={index}
+                        className="group/tooltip relative inline-block"
+                      >
+                        <button
+                          onClick={() => scrollToAssertion(segment.assertionId!)}
+                          className="text-left"
+                        >
+                          <GradedText
+                            grade={segment.confidenceScore}
+                            color="auto"
+                            showUnderline={true}
+                            className="transition-all duration-200 hover:scale-105 cursor-pointer"
+                          >
+                            {segment.text}
+                          </GradedText>
+                        </button>
+                        {/* Tooltip */}
+                        {detail && (
+                          <div className="invisible group-hover/tooltip:visible absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-80 p-4 bg-slate-900 dark:bg-slate-800 text-white text-sm rounded-lg shadow-xl border border-slate-700">
+                            <div className="font-semibold mb-2 flex items-center gap-2">
+                              <span className={`inline-block w-2 h-2 rounded-full ${getScoreBgColor(detail.confidenceScore)}`}></span>
+                              Confidence: {detail.confidenceScore}%
+                            </div>
+                            <div className="text-slate-300 mb-2">
+                              <strong>Evidence:</strong> {detail.evidence}
+                            </div>
+                            <div className="text-slate-400 text-xs italic">
+                              Click to see full analysis
+                            </div>
+                            {/* Arrow pointer */}
+                            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px">
+                              <div className="border-8 border-transparent border-t-slate-900 dark:border-t-slate-800"></div>
+                            </div>
+                          </div>
+                        )}
+                      </span>
+                    )
+                  }
+                  return <span key={index}>{segment.text}</span>
+                })}
+              </div>
+            </div>
+
+            {/* Legend - ordered from high to low */}
+            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
+                Confidence Score Legend:
+              </h3>
+              <div className="flex flex-wrap gap-4">
+                {GRADE_THRESHOLDS.map((threshold) => (
+                  <div key={threshold.letter} className="flex items-center gap-2">
+                    <div className={`w-3 h-3 rounded-full ${threshold.bgColor}`}></div>
+                    <span className="text-sm text-muted-foreground">
+                      {threshold.label} ({threshold.letter})
+                    </span>
+                  </div>
+                ))}
+              </div>
 
             <div className="text-lg leading-relaxed space-y-1">
               {data.segments.map((segment, index) => {
@@ -233,9 +297,14 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         </div>
       </div>
 
-      {/* ASSERTION DETAILS */}
-      <div className="space-y-6">
-        <h2 className="text-2xl font-semibold">
+      {/* Detailed Analysis Section */}
+      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-7 duration-700 delay-300">
+        <h2 className="text-2xl font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-3">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z" />
+            </svg>
+          </span>
           Detailed Assertion Analysis
         </h2>
 
@@ -245,14 +314,30 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
             id={detail.id}
             className="relative group scroll-mt-24"
           >
-            <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-xl blur opacity-0 group-hover:opacity-20"></div>
+            <div className="absolute -inset-0.5 bg-linear-to-r from-green-500 to-emerald-600 rounded-xl blur opacity-0 group-hover:opacity-20 transition duration-500"></div>
+            <div className="relative bg-white dark:bg-slate-900 rounded-xl p-6 md:p-8 shadow-lg border border-slate-200 dark:border-slate-800 transition-all duration-300">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      ASSERTION #{index + 1}
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-semibold text-slate-800 dark:text-slate-100">
+                    &ldquo;{detail.text}&rdquo;
+                  </h3>
+                </div>
+                <div className="flex flex-col items-center gap-1 min-w-20">
+                  <div className={`text-4xl font-bold ${getScoreTextColor(detail.confidenceScore)}`}>
+                    {detail.confidenceScore}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {getScoreGrade(detail.confidenceScore)} Grade
+                  </div>
+                </div>
+              </div>
 
-            <div className="relative bg-white dark:bg-slate-900 rounded-xl p-6 shadow-lg border">
-              <h3 className="text-xl font-semibold mb-2">
-                “{detail.text}”
-              </h3>
-
-              {/* EXPLANATION */}
+              {/* Score Explanation */}
               <div className="mb-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
                 <h4 className="text-sm font-semibold mb-2">
                   Explanation
@@ -262,7 +347,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                 </p>
               </div>
 
-              {/* EVIDENCE */}
+              {/* Evidence */}
               <div className="mb-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
                 <h4 className="text-sm font-semibold mb-2 text-green-800 dark:text-green-300">
                   Evidence
@@ -272,7 +357,7 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
                 </p>
               </div>
 
-              {/* SOURCES */}
+              {/* Citation Sources */}
               <div>
                 <h4 className="text-sm font-semibold mb-2">
                   Sources
@@ -296,8 +381,8 @@ export default function ResultClient({ rid, data }: ResultClientProps) {
         ))}
       </div>
 
-      {/* Footer */}
-      <div className="mt-12 text-center text-sm text-muted-foreground">
+      {/* Bottom Information */}
+      <div className="mt-12 text-center text-sm text-muted-foreground animate-in fade-in duration-700 delay-400">
         <p>
           Hover highlighted statements for evidence, click to
           scroll to deeper analysis.
