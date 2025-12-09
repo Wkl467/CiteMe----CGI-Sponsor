@@ -13,9 +13,11 @@ from pydantic import BaseModel
 
 import retrieval
 import scoring
+from services.Information_Extraction.api.nlp_api import analyze_sentence, analyze_text
+import json
 
 class RetrievalRequest(BaseModel):
-    claims: List[str]
+    text: str
 
 class ReferenceModel(BaseModel):
     claim: str
@@ -52,13 +54,25 @@ def root():
     }
 
 @app.post("/retrieve-references", response_model=RetrievalResponse)
-async def handle_retrieval(request: RetrievalRequest):
+async def handle_retrieval(message: RetrievalRequest):
+
+    claims = []
+    texts = message.text.split('.')
+    for text in texts:
+        if text == "":
+            continue
+        result = analyze_sentence(text)
+        print(result)
+        if result['is_claim']:
+            claims.append(result['text'])
+        
+
     # Retrieve evidence using Tavily
-    retrieval_result = await retrieval.retrieve_references(request.claims)
+    retrieval_result = await retrieval.retrieve_references(claims)
 
     final_results = []
 
-    for claim in request.claims:
+    for claim in claims:
         # Get references for this claim
         retrieved_refs = retrieval_result.get(claim, [])
 
