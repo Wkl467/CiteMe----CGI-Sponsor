@@ -91,7 +91,7 @@ def check_claim(claim: str, references: List[Dict[str, str]]) -> Dict[str, any]:
                 Respond ONLY in this format:
                 VERDICT: [True/False/Uncertain]
                 TRUTH_SCORE: [0.00 to 1.00 - rate how true the STATEMENT is]
-                REASONING: [Brief explanation of why the claim is true/false/uncertain]
+                REASONING: [Brief explanation of why the claim is true/false/uncertain based on reasoning. Do not reference the evidence.]
                 """
     
     try:

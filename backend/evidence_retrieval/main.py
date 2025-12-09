@@ -1,5 +1,7 @@
 import os
 import sys
+from dotenv import load_dotenv
+load_dotenv()
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
@@ -11,12 +13,9 @@ from pydantic import BaseModel
 
 import retrieval
 import scoring
-from config import Settings, get_settings
-
 
 class RetrievalRequest(BaseModel):
     claims: List[str]
-
 
 class ReferenceModel(BaseModel):
     claim: str
@@ -47,8 +46,10 @@ app.add_middleware(
 
 @app.get("/")
 def root():
-    return {"status": "CiteMe is running!"}
-
+    return {
+        "status": "CiteMe is running!",
+        "version": "1.0.0",
+    }
 
 @app.post("/retrieve-references", response_model=RetrievalResponse)
 async def handle_retrieval(request: RetrievalRequest):
