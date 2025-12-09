@@ -2,7 +2,7 @@
 # Tests the NLP pipeline and extraction endpoints
 
 import pytest
-from app.services.nlp_pipeline import extract_claims, extract_entities
+from backend.app.services.nlp_pipeline import extract_claims, extract_entities
 
 def test_extract_entities():
     """Test entity extraction from sample text"""

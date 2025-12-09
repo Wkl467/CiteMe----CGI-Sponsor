@@ -3,7 +3,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import extraction, retrieval, scoring
+from backend.app.routes import extraction, retrieval, scoring
 
 # Initialize FastAPI application
 app = FastAPI(
