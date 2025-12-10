@@ -14,13 +14,13 @@ from pydantic import BaseModel
 import retrieval
 import scoring
 from services.Information_Extraction.api.nlp_api import analyze_sentence, analyze_text
-import json
 
 class RetrievalRequest(BaseModel):
     text: str
 
 class ReferenceModel(BaseModel):
     claim: str
+    is_claim: bool
     verdict: str
     truth_score: float
     reasoning: str
@@ -57,37 +57,62 @@ def root():
 async def handle_retrieval(message: RetrievalRequest):
 
     claims = []
-    texts = message.text.split('.')
+    notClaims = []
+    order = []
+    texts = message.text.split('.') ## ISSUE: splitting by period might not be the best way to split sentences, NLP model need to be used here
     for text in texts:
         if text == "":
             continue
         result = analyze_sentence(text)
         print(result)
+        # ISSUE: the function might not success, need error handling
         if result['is_claim']:
-            claims.append(result['text'])
+            claims.append(result['text'] + '.')
+            order.append(True)
+        else:
+            notClaims.append(result['text'] + '.')
+            order.append(False)
         
 
     # Retrieve evidence using Tavily
     retrieval_result = await retrieval.retrieve_references(claims)
 
     final_results = []
+    claim_idx = 0
+    for i, is_claim in enumerate(order):
+        if is_claim:
+            claim = claims[claim_idx]
+            claim_idx += 1
+            
+            # Get references for this claim
+            retrieved_refs = retrieval_result.get(claim, [])
 
-    for claim in claims:
-        # Get references for this claim
-        retrieved_refs = retrieval_result.get(claim, [])
+            # Calculate truth score and verdict using LLM
+            score_result = scoring.check_claim(claim, retrieved_refs)
 
-        # Calculate truth score and verdict using LLM
-        score_result = scoring.check_claim(claim, retrieved_refs)
-
-        final_results.append(
-            ReferenceModel(
-                claim=claim,
-                verdict=score_result["verdict"],
-                truth_score=score_result["truth_score"],
-                reasoning=score_result["reasoning"],
-                references=retrieved_refs,
+            final_results.append(
+                ReferenceModel(
+                    claim=claim,
+                    is_claim=True,
+                    verdict=score_result["verdict"],
+                    truth_score=score_result["truth_score"],
+                    reasoning=score_result["reasoning"],
+                    references=retrieved_refs,
+                )
             )
-        )
+        else:
+            not_claim = notClaims[i - claim_idx]
+            
+            final_results.append(
+                ReferenceModel(
+                    claim=not_claim,
+                    is_claim=False,
+                    verdict="false",
+                    truth_score=0.0,
+                    reasoning="Not a claim",
+                    references=[],
+                )
+            )
 
     return RetrievalResponse(retrieved_references=final_results)
 
