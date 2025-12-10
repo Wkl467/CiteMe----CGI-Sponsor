@@ -408,9 +408,9 @@ export default function ResultClient({ rid }: ResultClientProps) {
                     return (
                       <span
                         key={index}
-                        className="group/tooltip relative inline-block"
+                        className="group/tooltip relative"
                       >
-                        <button
+                        <span
                           onClick={() => scrollToAssertion(segment.assertionId!)}
                           className="text-left"
                         >
@@ -422,7 +422,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
                           >
                             {segment.text}
                           </GradedText>
-                        </button>
+                        </span>
                         {/* Tooltip */}
                         {detail && (
                           <div className="invisible group-hover/tooltip:visible absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-80 p-4 bg-slate-900 dark:bg-slate-800 text-white text-sm rounded-lg shadow-xl border border-slate-700">
