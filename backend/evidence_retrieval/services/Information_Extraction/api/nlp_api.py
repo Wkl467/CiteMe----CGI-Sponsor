@@ -53,7 +53,7 @@ def _initialize_pipeline():
                 self.claim_detector = ClaimDetector()
                 self.entity_extractor = EntityExtractor()
                 self.keyword_extractor = KeywordExtractor()
-                self.spacy_nlp = spacy.load("en_core_web_sm")
+                self.spacy_nlp = spacy.load("en_core_web_trf")
 
         _nlp_pipeline = NLPPipeline()
         _pipeline_initialized = True
