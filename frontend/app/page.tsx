@@ -1,13 +1,16 @@
+"use client";
+
 import { RetroGrid } from "@/components/ui/retro-grid";
 import { Textarea } from "@/components/ui/textarea";
 import { Icon } from "@iconify/react";
 import { GradedText } from "@/components/ui/graded-text";
 import Link from "next/link";
 import Image from "next/image";
-import { randomUUID } from "crypto";
 import { cn } from "@/lib/utils";
 import { Marquee } from "@/components/ui/marquee";
 import { OrbitingCircles } from "@/components/ui/orbiting-circles";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const reviews = [
     {
@@ -86,7 +89,25 @@ const ReviewCard = ({
     )
 }
 export default function Home() {
-    const resultLink = `/result/${randomUUID()}`;
+    const router = useRouter();
+    const [text, setText] = useState("");
+
+    const handleSubmit = () => {
+        if (!text.trim()) {
+            alert("Please enter some text to analyze.");
+            return;
+        }
+        
+        // Generate a unique ID for this analysis
+        const rid = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+        
+        // Store the text in sessionStorage
+        sessionStorage.setItem(`text-${rid}`, text);
+        
+        // Navigate to result page
+        router.push(`/result/${rid}`);
+    };
+
     return (
         <>
             {/* Hero Section */}
@@ -103,16 +124,20 @@ export default function Home() {
 
                         <div className="my-5 absolute w-full h-auto transition-all">
                             <Textarea
+                                value={text}
+                                onChange={(e) => setText(e.target.value)}
                                 placeholder="Paste any text, article, or claim to verify its accuracy and get credibility scores..."
                                 className="overflow-y-auto placeholder:text-gray-500 transition-all min-h-20 max-h-[200px] h-auto w-full border-0 bg-gray-400/20 backdrop-blur-xs p-2 pl-4 resize-none focus:min-h-[200px] rounded-[20px]"
                             />
 
-                            <Link
-                                href={resultLink}
+                            <button
+                                onClick={handleSubmit}
+                                onMouseDown={(e) => e.preventDefault()}
+                                aria-label="Submit text for analysis"
                                 className="absolute bottom-0 right-0 m-1 rounded-full bg-green-400 h-10 w-10 flex items-center justify-center cursor-pointer hover:bg-green-500 transition text-white hover:rotate-360"
                             >
                                 <Icon icon="lucide:check" width="24" height="24" />
-                            </Link>
+                            </button>
                         </div>
                     </div>
                 </div>
