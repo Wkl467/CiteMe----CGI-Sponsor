@@ -1,8 +1,8 @@
 import argparse
 from typing import List, Dict
 
-import scoring
-import retrieval
+import backend.services.Evidence_Retrieval.scoring as scoring
+import backend.services.Evidence_Retrieval.retrieval as retrieval
 
 
 def run_once(claim: str) -> None:

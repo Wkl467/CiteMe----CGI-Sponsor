@@ -11,8 +11,8 @@ import os
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import retrieval
-import scoring
+import backend.services.Evidence_Retrieval.retrieval as retrieval
+import backend.services.Evidence_Retrieval.scoring as scoring
 from main import app
 from fastapi.testclient import TestClient
 
@@ -296,7 +296,7 @@ class TestCLI(unittest.TestCase):
     @patch('sys.stdout')
     def test_run_once_displays_results(self, mock_stdout, mock_retrieve, mock_score):
         """Test that run_once displays claim results correctly"""
-        from cli import run_once
+        from backend.services.Evidence_Retrieval.cli import run_once
 
         mock_retrieve.return_value = {
             "Test claim": [
@@ -325,7 +325,7 @@ class TestCLI(unittest.TestCase):
     @patch('retrieval.retrieve_references_sync')
     def test_run_once_handles_no_references(self, mock_retrieve, mock_score):
         """Test run_once handles case with no references"""
-        from cli import run_once
+        from backend.services.Evidence_Retrieval.cli import run_once
 
         mock_retrieve.return_value = {"Test claim": []}
         mock_score.return_value = {
