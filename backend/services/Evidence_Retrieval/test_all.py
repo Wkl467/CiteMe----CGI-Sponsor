@@ -11,8 +11,8 @@ import os
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import backend.services.Evidence_Retrieval.retrieval as retrieval
-import backend.services.Evidence_Retrieval.scoring as scoring
+import services.Evidence_Retrieval.retrieval as retrieval
+import services.Evidence_Retrieval.scoring as scoring
 from main import app
 from fastapi.testclient import TestClient
 

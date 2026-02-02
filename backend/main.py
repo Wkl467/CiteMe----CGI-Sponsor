@@ -11,8 +11,8 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-import backend.services.Evidence_Retrieval.retrieval as retrieval
-import backend.services.Evidence_Retrieval.scoring as scoring
+import services.Evidence_Retrieval.retrieval as retrieval
+import services.Evidence_Retrieval.scoring as scoring
 from services.Information_Extraction.api.nlp_api import analyze_sentence, analyze_text
 
 class RetrievalRequest(BaseModel):
