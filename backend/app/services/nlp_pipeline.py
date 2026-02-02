@@ -5,7 +5,7 @@ import spacy
 from transformers import pipeline
 
 # Load spaCy model for entity extraction
-nlp = spacy.load("en_core_web_sm")
+nlp = spacy.load("en_core_web_trf")
 
 # Initialize ClaimBERT model for claim extraction
 claim_extractor = pipeline("text-classification", model="claim-extraction-model")
