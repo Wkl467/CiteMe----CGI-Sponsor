@@ -96,7 +96,10 @@ def check_claim(claim: str, references: List[Dict[str, str]]) -> Dict[str, any]:
     
     try:
         # Use local LLM by default, Groq available for team testing
-        result_text = groq_analyze(prompt, "You are a fact-checking assistant. Analyze evidence objectively and provide clear verdicts.")
+        if GROQ_API_KEY:
+            result_text = groq_analyze(prompt, "You are a fact-checking assistant. Analyze evidence objectively and provide clear verdicts.")
+        else:
+            result_text = local_analyze(prompt, "You are a fact-checking assistant. Analyze evidence objectively and provide clear verdicts.")
         
         # Parse the LLM response
         verdict = "Uncertain"

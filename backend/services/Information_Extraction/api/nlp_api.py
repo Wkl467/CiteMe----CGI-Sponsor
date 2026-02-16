@@ -12,6 +12,7 @@ Usage:
 """
 
 from typing import Dict, List, Any, Tuple
+import re
 import logging
 import sys
 from pathlib import Path
@@ -27,6 +28,36 @@ logger = logging.getLogger(__name__)
 # Global variable to store initialized models (Singleton pattern to avoid repeated loading)
 _nlp_pipeline = None
 _pipeline_initialized = False
+
+
+
+def split_into_clauses(text: str) -> List[str]:
+    """
+    升级版启发式子句分割器：保留连接词，并智能合并短主语/短词组。
+    """
+    # Use parentheses (and|but) to capture conjunctions; this way, the conjunctions will also be retained in the list after splitting.
+    raw_chunks = re.split(r'(?i)(?:,\s*)?\b(and|but)\b\s+', text)
+
+    # If there is no "and" or "but", return directly to the original sentence.
+    if len(raw_chunks) == 1:
+        return [text]
+
+    clauses = []
+    current_clause = raw_chunks[0].strip()
+
+    # The step size is 2 for each iteration (skipping conjunctions and directly taking the next clause segment).
+    for i in range(1, len(raw_chunks), 2):
+        conjunction = raw_chunks[i].strip()
+        next_chunk = raw_chunks[i+1].strip()
+
+        if len(current_clause.split()) < 5 or len(next_chunk.split()) < 5:
+            current_clause = f"{current_clause} {conjunction} {next_chunk}"
+        else:
+            clauses.append(current_clause)
+            current_clause = next_chunk
+
+    clauses.append(current_clause)
+    return clauses
 
 
 def _initialize_pipeline():
@@ -141,41 +172,45 @@ def analyze_text(
 
         # Process each sentence
         for sent in doc.sents:
-            sentence_text = sent.text.strip()
+            base_sentence_text = sent.text.strip()
 
             # Skip empty sentences
-            if not sentence_text:
+            if not base_sentence_text:
                 continue
 
-            sentence_result = {
-                "text": sentence_text
-            }
+            # 使用我们新写的分割器，把大句子切成小块
+            clauses = split_into_clauses(base_sentence_text)
 
-            # Claim detection
-            if include_claims:
-                is_claim, score = pipeline.claim_detector.is_claim(
-                    sentence_text)
-                sentence_result["is_claim"] = is_claim
-                sentence_result["claim_score"] = score
-                if is_claim:
-                    claim_count += 1
+            # 对切出来的每一个小块进行独立分析
+            for clause_text in clauses:
+                sentence_result = {
+                    "text": clause_text  # 现在 text 变成了切分后的小句
+                }
 
-            # Entity extraction
-            if include_entities:
-                entities = pipeline.entity_extractor.extract(sentence_text)
-                sentence_result["entities"] = entities
-                entity_count += len(entities)
+                # Claim detection
+                if include_claims:
+                    is_claim, score = pipeline.claim_detector.is_claim(clause_text)
+                    sentence_result["is_claim"] = is_claim
+                    sentence_result["claim_score"] = score
+                    if is_claim:
+                        claim_count += 1
 
-            # Keyword extraction
-            if include_keywords:
-                keywords = pipeline.keyword_extractor.extract_keywords(
-                    sentence_text,
-                    top_n=max_keywords
-                )
-                sentence_result["keywords"] = keywords
-                keyword_count += len(keywords)
+                # Entity extraction
+                if include_entities:
+                    entities = pipeline.entity_extractor.extract(clause_text)
+                    sentence_result["entities"] = entities
+                    entity_count += len(entities)
 
-            sentences_data.append(sentence_result)
+                # Keyword extraction
+                if include_keywords:
+                    keywords = pipeline.keyword_extractor.extract_keywords(
+                        clause_text,
+                        top_n=max_keywords
+                    )
+                    sentence_result["keywords"] = keywords
+                    keyword_count += len(keywords)
+
+                sentences_data.append(sentence_result)
 
         # Construct return result
         result = {
