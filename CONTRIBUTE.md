@@ -30,7 +30,7 @@ When developing new features or fixing bugs, it is **strictly prohibited** to co
   * chore: Miscellaneous/Configuration changes  
 * **Description:** Short English description, words separated by hyphens \-.
 
-###  **Correct Examples**
+### **Correct Examples**
 
 * Frontend login page: frontend/feat/login-page  
 * Backend fix user API: backend/fix/user-api-error  
@@ -108,10 +108,11 @@ git push origin frontend/feat/my-new-feature
 When a development phase (e.g., Sprint) ends, and features are completed and tested, the **Git Admin** performs the final merge:
 
 1. **Code Review:** Ensure code quality in frontend/dev and backend/dev.  
-2. **Merge to Main:**  
-   * Merge frontend/dev into main.  
-   * Merge backend/dev into main.  
-3. **Tag & Release:** Create a Tag on the main branch and release the version.
+2. **Merge to Main Dev:**  
+   * Merge frontend/dev into dev.  
+   * Merge backend/dev into dev.
+3. **Final Testing:** When it is confirmed that the dev branch is stable, merge dev into main.
+4. **Tag & Release:** Create a Tag on the main branch and release the version.
 
 ## **6\. Self-Checklist**
 
@@ -121,3 +122,8 @@ Before committing code, please check:
 * \[ \] Does my branch name include the frontend/ or backend/ prefix?  
 * \[ \] Does my Commit Message start with feat:, fix:, etc.?  
 * \[ \] Did I request a merge to the corresponding dev branch (instead of main)?
+
+## **7\. CI/CD pipeline**
+
+The CI/CD pipeline will automatically run tests. **Frontend preview deployment** triggers when changes are merged into `frontend/dev` and `dev` branches.
+**Frontend production deployment** and **Backend production deployment** triggers when changes are merged into `main`.
