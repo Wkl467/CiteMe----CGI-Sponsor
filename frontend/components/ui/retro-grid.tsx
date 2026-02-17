@@ -17,7 +17,7 @@ interface RetroGridProps extends React.HTMLAttributes<HTMLDivElement> {
   cellSize?: number
   /**
    * Grid opacity value between 0 and 1
-   * @default 0.5
+   * @default 0.1
    */
   opacity?: number
   /**
