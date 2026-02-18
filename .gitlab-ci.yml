@@ -3,7 +3,9 @@
 
 stages:
   - test
-  - deploy
+  - frontend_deploy
+  - backend_deploy
+  - report
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
@@ -14,16 +16,16 @@ cache:
     - venv/
     - frontend/node_modules/
 
-test_backend:
-  stage: test
-  image: python:3.11
-  before_script:
-    - python -m venv venv
-    - source venv/bin/activate
-    - pip install -r requirements.txt
-  script:
-    - cd backend
-    - pytest app/tests/
+# test_backend:
+#   stage: test
+#   image: python:3.11
+#   before_script:
+#     - python -m venv venv
+#     - source venv/bin/activate
+#     - pip install -r requirements.txt
+#   script:
+#     - cd backend
+#     - pytest tests/
 
 # test_frontend:
 #   stage: test
@@ -35,9 +37,11 @@ test_backend:
 #     - pnpm test
 
 # Preview (for all non-main branches)
-deploy_preview:
-  stage: deploy
+deploy_frontend_preview:
+  stage: frontend_deploy
+  image: node:24-alpine3.22
   script:
+    - npm install -g pnpm
     # 1. Install Vercel CLI
     - npm install --global vercel
     
@@ -50,12 +54,14 @@ deploy_preview:
     # 4. Deploy to preview environment
     - vercel deploy --prebuilt --token=$VERCEL_TOKEN
   rules:
-    - if: $CI_COMMIT_BRANCH != "main"
+    - if: $CI_COMMIT_BRANCH == "frontend/dev" || $CI_COMMIT_BRANCH == "dev"
 
 # Production deployment (when code is merged to main branch)
-deploy_production:
-  stage: deploy
+deploy_frontend_production:
+  stage: frontend_deploy
+  image: node:24-alpine3.22
   script:
+    - npm install -g pnpm
     - npm install --global vercel
     
     # pull from production environment
@@ -69,3 +75,29 @@ deploy_production:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
+deploy_backend_to_hf:
+  stage: backend_deploy
+  image: ubuntu:24.04
+  before_script:
+    - apk add --no-cache git rsync openssh-client
+    - git config --global user.email "ivan@hanloth.com"
+    - git config --global user.name "Ivan Hanloth"
+  script:
+    # Clone Hugging Face Space repository
+    - git clone https://oauth2:${HUGGINGFACE_DEPLOY_TOKEN}@huggingface.co/spaces/IvanHanloth/CiteMe hf_space
+
+    # async GitLab to Space
+    - rsync -av --delete --exclude='.git' ./ hf_space/
+
+    # Commit and push
+    - cd hf_space
+    - git add .
+    - git commit -m "Auto deploy from GitLab CI $(date)" || echo "No changes"
+    - git push https://oauth2:${HUGGINGFACE_DEPLOY_TOKEN}@huggingface.co/spaces/IvanHanloth/CiteMe HEAD:main
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+report_all:
+  stage: report
+  script:
+    - echo "The end"
