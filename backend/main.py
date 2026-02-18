@@ -1,5 +1,6 @@
 import os
 import sys
+import asyncio
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -45,6 +46,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.on_event("startup")
+async def startup_event():
+    print("System warming up: Loading NLP models into memory...")
+    await asyncio.to_thread(analyze_text, "System warmup sequence.")
+    print("System ready! Models loaded.")
 
 @app.get("/")
 def root():
@@ -55,44 +61,42 @@ def root():
 
 @app.post("/retrieve-references", response_model=RetrievalResponse)
 async def handle_retrieval(message: RetrievalRequest):
+    # 1. Use powerful tools developed by the NLP team for professional sentence segmentation and declaration checks.
+    analysis_result = await asyncio.to_thread(analyze_text, message.text)
 
-    claims = []
-    notClaims = []
-    order = []
-    texts = message.text.split('.') ## ISSUE: splitting by period might not be the best way to split sentences, NLP model need to be used here
-    for text in texts:
-        if text == "":
-            continue
-        result = analyze_sentence(text)
-        print(result)
-        # ISSUE: the function might not success, need error handling
-        if result['is_claim']:
-            claims.append(result['text'] + '.')
-            order.append(True)
-        else:
-            notClaims.append(result['text'] + '.')
-            order.append(False)
-        
+    if not analysis_result.get("success"):
+        return RetrievalResponse(retrieved_references=[])
 
-    # Retrieve evidence using Tavily
-    retrieval_result = await retrieval.retrieve_references(claims)
+    claims_to_check = []
+    sentences_info = []
 
-    final_results = []
-    claim_idx = 0
-    for i, is_claim in enumerate(order):
+    # 2. Iterate through the results after segmenting by subject and distinguish between Claim and non-Claim.
+    for sent_data in analysis_result["sentences"]:
+        text = sent_data["text"]
+        is_claim = sent_data.get("is_claim", False)
+
+        sentences_info.append({"text": text, "is_claim": is_claim})
         if is_claim:
-            claim = claims[claim_idx]
-            claim_idx += 1
-            
-            # Get references for this claim
-            retrieved_refs = retrieval_result.get(claim, [])
+            claims_to_check.append(text)
 
-            # Calculate truth score and verdict using LLM
-            score_result = scoring.check_claim(claim, retrieved_refs)
+    # 3. Use travily to retrieval the real claim.
+    retrieval_result = {}
+    if claims_to_check:
+        retrieval_result = await retrieval.retrieve_references(claims_to_check)
+
+    # 4. LLM scores
+    final_results = []
+    for info in sentences_info:
+        if info["is_claim"]:
+            claim_text = info["text"]
+            # Get the evidence.
+            retrieved_refs = retrieval_result.get(claim_text, [])
+            # let LLM scores
+            score_result = scoring.check_claim(claim_text, retrieved_refs)
 
             final_results.append(
                 ReferenceModel(
-                    claim=claim,
+                    claim=claim_text,
                     is_claim=True,
                     verdict=score_result["verdict"],
                     truth_score=score_result["truth_score"],
@@ -101,15 +105,13 @@ async def handle_retrieval(message: RetrievalRequest):
                 )
             )
         else:
-            not_claim = notClaims[i - claim_idx]
-            
             final_results.append(
                 ReferenceModel(
-                    claim=not_claim,
+                    claim=info["text"],
                     is_claim=False,
-                    verdict="false",
+                    verdict="Not Applicable",
                     truth_score=0.0,
-                    reasoning="Not a claim",
+                    reasoning="Not a factual claim.",
                     references=[],
                 )
             )
