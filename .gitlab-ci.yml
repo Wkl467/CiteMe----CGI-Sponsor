@@ -5,6 +5,7 @@ stages:
   - test
   - frontend_deploy
   - backend_deploy
+  - report
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
@@ -38,6 +39,7 @@ cache:
 # Preview (for all non-main branches)
 deploy_frontend_preview:
   stage: frontend_deploy
+  image: node:24-alpine3.22
   script:
     # 1. Install Vercel CLI
     - npm install --global vercel
@@ -56,6 +58,7 @@ deploy_frontend_preview:
 # Production deployment (when code is merged to main branch)
 deploy_frontend_production:
   stage: frontend_deploy
+  image: node:24-alpine3.22
   script:
     - npm install --global vercel
     
@@ -91,3 +94,8 @@ deploy_backend_to_hf:
     - git push https://oauth2:${HUGGINGFACE_DEPLOY_TOKEN}@huggingface.co/spaces/IvanHanloth/CiteMe HEAD:main
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+
+report_all:
+  stage: report
+  script:
+    - echo "The end"
