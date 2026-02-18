@@ -41,6 +41,7 @@ deploy_frontend_preview:
   stage: frontend_deploy
   image: node:24-alpine3.22
   script:
+    - npm install -g pnpm
     # 1. Install Vercel CLI
     - npm install --global vercel
     
@@ -60,6 +61,7 @@ deploy_frontend_production:
   stage: frontend_deploy
   image: node:24-alpine3.22
   script:
+    - npm install -g pnpm
     - npm install --global vercel
     
     # pull from production environment
@@ -75,9 +77,9 @@ deploy_frontend_production:
 
 deploy_backend_to_hf:
   stage: backend_deploy
-  image: alpine:latest
+  image: ubuntu:24.04
   before_script:
-    - apk add --no-cache git
+    - apk add --no-cache git rsync openssh-client
     - git config --global user.email "ivan@hanloth.com"
     - git config --global user.name "Ivan Hanloth"
   script:
