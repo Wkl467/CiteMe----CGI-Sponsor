@@ -127,7 +127,7 @@ export default function Home() {
                                 value={text}
                                 onChange={(e) => setText(e.target.value)}
                                 placeholder="Paste any text, article, or claim to verify its accuracy and get credibility scores..."
-                                className="overflow-y-auto placeholder:text-gray-500 transition-all duration-300 min-h-20 max-h-[200px] h-auto w-full bg-gray-300/30 backdrop-blur-md border border-black/30 shadow-md p-3 pl-5 resize-none focus:min-h-[200px] focus:outline-none focus:ring-0 focus:!border-black/30 rounded-[20px]"
+                                className="overflow-y-auto placeholder:text-gray-500 transition-all duration-300 min-h-20 max-h-[200px] h-auto w-full bg-gray-300/30 backdrop-blur-md border border-black/20 shadow-md p-3 pl-5 resize-none focus:min-h-[200px] focus:outline-none focus:ring-0 focus:!border-black/20 rounded-[20px]"
                             />
 
                             <button
