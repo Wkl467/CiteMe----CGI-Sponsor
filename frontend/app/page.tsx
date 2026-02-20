@@ -114,7 +114,7 @@ export default function Home() {
       >
         <RetroGrid className="absolute h-[750px]" />
 
-        <div className="h-full flex items-start justify-center pt-40 w-full">
+        <div className="h-full flex items-start justify-center pt-42 w-full">
           <div className="text-center w-full max-w-[800px] relative m-5 mx-auto">
             <GradedText
               grade={100}
