@@ -14,7 +14,11 @@ import {
 } from "@/components/ui/navigation-menu";
 import { GradedText } from "@/components/ui/graded-text";
 
-const components: { title: string; href: string; description: string }[] = [
+const components: {
+  title: string;
+  href: string;
+  description: string;
+}[] = [
   {
     title: "Alert Dialog",
     href: "/docs/primitives/alert-dialog",
@@ -57,24 +61,29 @@ export function NavigationMenuDemo() {
     <div className="w-full sticky top-0 z-50 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto flex items-center justify-between py-4 px-6">
         <Link href="/">
-          <GradedText grade={100} className="text-2xl font-semibold">
+          <GradedText
+            grade={100}
+            showUnderline={true}
+            className="text-2xl font-bold"
+          >
             Cite Me
           </GradedText>
         </Link>
 
         <NavigationMenu viewport={false}>
           <NavigationMenuList className="flex-wrap">
-            {/* HOME */}
             <NavigationMenuItem>
               <NavigationMenuTrigger>Home</NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="flex flex-col w-[320px] bg-background rounded-lg border border-black/15 shadow-lg p-2">
+                <ul className="flex flex-col w-[320px] bg-background rounded-md border border-black/15 shadow-sm p-2">
                   <ListItem href="/docs" title="Introduction">
                     Re-usable components built using Radix UI and Tailwind CSS.
                   </ListItem>
+
                   <ListItem href="/docs/installation" title="Installation">
                     How to install dependencies and structure your app.
                   </ListItem>
+
                   <ListItem
                     href="/docs/primitives/typography"
                     title="Typography"
@@ -85,11 +94,10 @@ export function NavigationMenuDemo() {
               </NavigationMenuContent>
             </NavigationMenuItem>
 
-            {/* COMPONENTS */}
             <NavigationMenuItem>
               <NavigationMenuTrigger>Components</NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="flex flex-col w-[280px] bg-background rounded-lg shadow-md border border-black/15 p-2 gap-1">
+                <ul className="flex flex-col w-[280px] bg-background rounded-md shadow-sm border border-black/15 p-2 gap-1">
                   {components.map((component) => (
                     <ListItem
                       key={component.title}
@@ -103,7 +111,6 @@ export function NavigationMenuDemo() {
               </NavigationMenuContent>
             </NavigationMenuItem>
 
-            {/* DOCS LINK */}
             <NavigationMenuItem>
               <NavigationMenuLink
                 asChild
@@ -113,15 +120,16 @@ export function NavigationMenuDemo() {
               </NavigationMenuLink>
             </NavigationMenuItem>
 
-            {/* LIST */}
             <NavigationMenuItem className="hidden md:block">
               <NavigationMenuTrigger>List</NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="flex flex-col w-[280px] bg-background rounded-lg shadow-md border border-black/15 p-2 gap-1">
+                <ul className="flex flex-col w-[280px] bg-background rounded-md shadow-sm border border-black/15 p-2 gap-1">
                   <li>
                     <NavigationMenuLink asChild>
                       <Link href="#">
-                        <div className="text-sm font-semibold">Components</div>
+                        <div className="text-sm font-semibold">
+                          Components
+                        </div>
                         <div className="text-muted-foreground text-sm font-medium mt-1">
                           Browse all components in the library.
                         </div>
@@ -152,17 +160,19 @@ export function NavigationMenuDemo() {
               </NavigationMenuContent>
             </NavigationMenuItem>
 
-            {/* SIMPLE */}
             <NavigationMenuItem className="hidden md:block">
               <NavigationMenuTrigger>Simple</NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="flex flex-col w-[280px] bg-background rounded-lg shadow-md border border-black/15 p-2 gap-1">
+                <ul className="flex flex-col w-[280px] bg-background rounded-md shadow-sm border border-black/15 p-2 gap-1">
                   <li>
                     <NavigationMenuLink asChild>
                       <Link href="#">
-                        <div className="text-sm font-semibold">Components</div>
+                        <div className="text-sm font-semibold">
+                          Components
+                        </div>
                       </Link>
                     </NavigationMenuLink>
+
                     <NavigationMenuLink asChild>
                       <Link href="#">
                         <div className="text-sm font-semibold">
@@ -170,6 +180,7 @@ export function NavigationMenuDemo() {
                         </div>
                       </Link>
                     </NavigationMenuLink>
+
                     <NavigationMenuLink asChild>
                       <Link href="#">
                         <div className="text-sm font-semibold">Blocks</div>
@@ -180,18 +191,19 @@ export function NavigationMenuDemo() {
               </NavigationMenuContent>
             </NavigationMenuItem>
 
-            {/* WITH ICON */}
             <NavigationMenuItem className="hidden md:block">
               <NavigationMenuTrigger>With Icon</NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="flex flex-col w-[240px] bg-background rounded-lg shadow-md border border-black/15 p-2 gap-1">
+                <ul className="flex flex-col w-[240px] bg-background rounded-md shadow-sm border border-black/15 p-2 gap-1">
                   <li>
                     <NavigationMenuLink
                       href="#"
                       className="flex flex-row items-center gap-2 px-3 py-2 rounded-md hover:bg-green-400 hover:text-slate-900 transition-colors"
                     >
                       <CircleHelpIcon className="size-4" />
-                      <span className="text-sm font-semibold">Backlog</span>
+                      <span className="text-sm font-semibold">
+                        Backlog
+                      </span>
                     </NavigationMenuLink>
                   </li>
 
@@ -235,9 +247,8 @@ function ListItem({
       <NavigationMenuLink asChild>
         <Link
           href={href}
-          className="block rounded-lg px-3 py-2 hover:bg-accent/50 transition-colors duration-150"
+          className="block rounded-md px-3 py-2 hover:bg-accent/50 transition-colors duration-150"
         >
-          {/* TITLE — bold */}
           <div className="text-sm font-semibold tracking-tight text-slate-900">
             {title}
           </div>
