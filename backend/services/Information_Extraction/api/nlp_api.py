@@ -32,9 +32,6 @@ _pipeline_initialized = False
 
 
 def split_into_clauses(text: str) -> List[str]:
-    """
-    升级版启发式子句分割器：保留连接词，并智能合并短主语/短词组。
-    """
     # Use parentheses (and|but) to capture conjunctions; this way, the conjunctions will also be retained in the list after splitting.
     raw_chunks = re.split(r'(?i)(?:,\s*)?\b(and|but)\b\s+', text)
 
@@ -89,11 +86,11 @@ def _initialize_pipeline():
         _nlp_pipeline = NLPPipeline()
         _pipeline_initialized = True
 
-        logger.info("✅ NLP Pipeline initialized successfully!")
+        logger.info("NLP Pipeline initialized successfully!")
         return _nlp_pipeline
 
     except Exception as e:
-        logger.error(f"❌ NLP Pipeline initialization failed: {e}")
+        logger.error(f"NLP Pipeline initialization failed: {e}")
         raise
 
 
@@ -178,13 +175,11 @@ def analyze_text(
             if not base_sentence_text:
                 continue
 
-            # 使用我们新写的分割器，把大句子切成小块
             clauses = split_into_clauses(base_sentence_text)
 
-            # 对切出来的每一个小块进行独立分析
             for clause_text in clauses:
                 sentence_result = {
-                    "text": clause_text  # 现在 text 变成了切分后的小句
+                    "text": clause_text
                 }
 
                 # Claim detection
@@ -227,7 +222,7 @@ def analyze_text(
         return result
 
     except Exception as e:
-        logger.error(f"❌ Error occurred while analyzing text: {e}")
+        logger.error(f"Error occurred while analyzing text: {e}")
         return {
             "success": False,
             "error": str(e),
@@ -296,7 +291,7 @@ def analyze_sentence(
         return result
 
     except Exception as e:
-        logger.error(f"❌ Error occurred while analyzing sentence: {e}")
+        logger.error(f"Error occurred while analyzing sentence: {e}")
         return {
             "success": False,
             "error": str(e)
@@ -424,11 +419,11 @@ if __name__ == "__main__":
     The iPhone revolutionized the smartphone industry in 2007.
     """
 
-    print("\n📝 Test Text:")
+    print("\n Test Text:")
     print(test_text)
 
     print("\n" + "=" * 80)
-    print("1️⃣  Complete Analysis (analyze_text)".center(80))
+    print("1. Complete Analysis (analyze_text)".center(80))
     print("=" * 80)
     result = analyze_text(test_text)
     print(f"Success: {result['success']}")
@@ -437,31 +432,31 @@ if __name__ == "__main__":
     print(f"Entity Count: {result['statistics']['entity_count']}")
 
     print("\n" + "=" * 80)
-    print("2️⃣  Get Claims Only (get_claims_only)".center(80))
+    print("2. Get Claims Only (get_claims_only)".center(80))
     print("=" * 80)
     claims = get_claims_only(test_text)
     for i, claim in enumerate(claims, 1):
         print(f"{i}. {claim['text']} (Confidence: {claim['score']})")
 
     print("\n" + "=" * 80)
-    print("3️⃣  Get Entities Only (get_entities_only)".center(80))
+    print("3. Get Entities Only (get_entities_only)".center(80))
     print("=" * 80)
     entities = get_entities_only(test_text)
     for entity, entity_type in entities:
         print(f"• {entity} ({entity_type})")
 
     print("\n" + "=" * 80)
-    print("4️⃣  Get Keywords Only (get_keywords_only)".center(80))
+    print("4. Get Keywords Only (get_keywords_only)".center(80))
     print("=" * 80)
     keywords = get_keywords_only(test_text, top_n=8)
     print(f"Keywords: {', '.join(keywords)}")
 
     print("\n" + "=" * 80)
-    print("5️⃣  Analyze Single Sentence (analyze_sentence)".center(80))
+    print("5. Analyze Single Sentence (analyze_sentence)".center(80))
     print("=" * 80)
     sentence_result = analyze_sentence("Climate change is a serious threat.")
     print(f"Sentence: {sentence_result['text']}")
     print(f"Is Claim: {sentence_result['is_claim']}")
     print(f"Keywords: {sentence_result['keywords']}")
 
-    print("\n✅ Test Completed!")
+    print("\n Test Completed!")

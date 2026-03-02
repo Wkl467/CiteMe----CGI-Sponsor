@@ -6,7 +6,7 @@ load_dotenv()
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from typing import Dict, List
+from typing import Dict, List, Any
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,7 +25,7 @@ class ReferenceModel(BaseModel):
     verdict: str
     truth_score: float
     reasoning: str
-    references: List[Dict[str, str]]
+    references: List[Dict[str, Any]]
 
 
 class RetrievalResponse(BaseModel):

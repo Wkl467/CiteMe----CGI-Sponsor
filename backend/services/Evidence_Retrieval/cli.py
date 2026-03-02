@@ -1,3 +1,11 @@
+import os
+from dotenv import load_dotenv
+
+current_dir = os.path.dirname(__file__)
+
+env_path = os.path.abspath(os.path.join(current_dir, '../../..', '.env'))
+load_dotenv(env_path)
+
 import argparse
 from typing import List, Dict
 

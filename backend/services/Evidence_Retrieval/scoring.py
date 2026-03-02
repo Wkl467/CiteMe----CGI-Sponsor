@@ -158,27 +158,32 @@ def check_claim(claim: str, references: List[Dict[str, str]]) -> Dict[str, any]:
     # Enhanced prompt - ask LLM to provide truth score that measures claim truthfulness
     prompt = f"""Analyze this statement and rate HOW TRUE the statement itself is based on the evidence.
 
-                STATEMENT: {claim}
+    STATEMENT: {claim}
 
-                SOURCES:
-                {evidence_text}
+    SOURCES:
+    {evidence_text}
 
-                Your job: Rate how TRUE or FALSE the statement is on a scale from 0.00 to 1.00.
+    Your job: Rate how TRUE or FALSE the statement is on a scale from 0.00 to 1.00.
 
-                TRUTH_SCORE scale:
-                - 0.90-1.00 = Statement is definitely TRUE (strong evidence supports it)
-                - 0.70-0.89 = Statement is mostly TRUE (good evidence supports it)
-                - 0.51-0.69 = Statement is somewhat TRUE (weak/mixed evidence leans toward true)
-                - 0.50 = Uncertain (evidence is balanced or insufficient)
-                - 0.31-0.49 = Statement is somewhat FALSE (weak/mixed evidence leans toward false)
-                - 0.10-0.30 = Statement is mostly FALSE (good evidence contradicts it)
-                - 0.00-0.09 = Statement is definitely FALSE (strong evidence contradicts it)
+    CRITICAL INSTRUCTIONS FOR ANALYSIS (READ CAREFULLY):
+    1. Look for semantic nuances (e.g., "first release" vs "first full release", or "v0.9" vs "v1.0"). Do not penalize a statement if it correctly refers to an initial/beta release just because a "High Quality" source only mentions the official 1.0 release later.
+    2. Do not blindly trust one "High Quality" source if multiple "Medium Quality" sources provide specific, corroborating historical details that explain the discrepancy.
+    3. If the statement contains obvious geographical or scientific absurdities (e.g., "Paris is located in South America"), strongly rate it as FALSE (0.00-0.09) and explain the geographical reality.
 
-                Respond ONLY in this format:
-                VERDICT: [True/False/Uncertain]
-                TRUTH_SCORE: [0.00 to 1.00 - rate how true the STATEMENT is]
-                REASONING: [Brief explanation of why the claim is true/false/uncertain based on reasoning. Consider the quality of sources when making your assessment.]
-                """
+    TRUTH_SCORE scale:
+    - 0.90-1.00 = Statement is definitely TRUE
+    - 0.70-0.89 = Statement is mostly TRUE
+    - 0.51-0.69 = Statement is somewhat TRUE
+    - 0.50 = Uncertain
+    - 0.31-0.49 = Statement is somewhat FALSE
+    - 0.10-0.30 = Statement is mostly FALSE
+    - 0.00-0.09 = Statement is definitely FALSE
+
+    Respond ONLY in this format:
+    VERDICT: [True/False/Uncertain]
+    TRUTH_SCORE: [0.00 to 1.00]
+    REASONING: [Brief explanation. Address any semantic nuances or conflicting dates/facts explicitly.]
+    """
     
     try:
         # Use local LLM by default, Groq available for team testing
