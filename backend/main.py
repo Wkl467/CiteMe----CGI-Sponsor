@@ -16,6 +16,8 @@ import services.Evidence_Retrieval.retrieval as retrieval
 import services.Evidence_Retrieval.scoring as scoring
 from services.Information_Extraction.api.nlp_api import analyze_sentence, analyze_text
 
+from services.Web_Scraper import scrape_url_sync
+
 class RetrievalRequest(BaseModel):
     text: str
 
@@ -27,6 +29,18 @@ class ReferenceModel(BaseModel):
     reasoning: str
     references: List[Dict[str, str]]
 
+class ScrapeRequest(BaseModel):
+    url: str
+
+class ScrapeResponse(BaseModel):
+    url: str = ""
+    title: str = ""
+    content: str = ""
+    author: str = ""
+    date: str = ""
+    rule_used: str = ""
+    success: bool = False
+    error: str = ""
 
 class RetrievalResponse(BaseModel):
     retrieved_references: List[ReferenceModel]
@@ -58,6 +72,19 @@ def root():
         "status": "CiteMe is running!",
         "version": "1.0.0",
     }
+
+@app.post("/crawler",response_model=ScrapeResponse)
+async def crawler_endpoint(request: ScrapeRequest):
+    result = await asyncio.to_thread(scrape_url_sync, request.url)
+    return ScrapeResponse(
+        url=result.url,
+        title=result.title,
+        content=result.content,
+        author=result.author,
+        date=result.date,
+        rule_used=result.rule_used,
+        success=True
+    )
 
 @app.post("/retrieve-references", response_model=RetrievalResponse)
 async def handle_retrieval(message: RetrievalRequest):
