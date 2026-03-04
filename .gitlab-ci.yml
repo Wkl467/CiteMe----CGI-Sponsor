@@ -77,7 +77,7 @@ deploy_frontend_production:
 
 deploy_backend_to_hf:
   stage: backend_deploy
-  image: ubuntu:24.04
+  image: alpine:latest
   before_script:
     - apk add --no-cache git rsync openssh-client
     - git config --global user.email "ivan@hanloth.com"
