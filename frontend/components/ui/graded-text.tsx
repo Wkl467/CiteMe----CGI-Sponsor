@@ -43,7 +43,7 @@ export function GradedText({ children, grade = 100, color = 'auto', showUnderlin
             <span className={[underlineClass, textColorClass].join(' ')}>
                 {children}
             </span>
-            <sup className={`font-normal no-underline text-[0.5em] ${textColorClass} ${styles.gradeSuperscript}`}>[{grade}]</sup>
+            <sup className={`font-normal no-underline text-[0.5em] ${textColorClass} ${styles.gradeSuperscript}`}>[{Math.round(grade)}]</sup>
         </span>
     );
 }
