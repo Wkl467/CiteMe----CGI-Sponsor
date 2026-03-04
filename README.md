@@ -1,3 +1,8 @@
+---
+emoji: 🐳
+sdk: docker
+app_port: 7860
+---
 # CiteMe Project
 
 An automated citation and fact-checking system that extracts claims from text, retrieves relevant sources, and scores their credibility using advanced NLP techniques.
@@ -31,6 +36,7 @@ CiteMe is a comprehensive system designed to help users verify claims and find c
 ## 🛠 Technology Stack
 
 ### Backend
+
 - **FastAPI**: Modern, fast web framework for building APIs
 - **spaCy**: Advanced NLP library for entity extraction
 - **Transformers**: Hugging Face transformers for ClaimBERT model
@@ -38,12 +44,14 @@ CiteMe is a comprehensive system designed to help users verify claims and find c
 - **Requests**: HTTP library for API calls
 
 ### Frontend
+
 - **React**: Modern JavaScript library for building user interfaces
 - **Tailwind CSS**: Utility-first CSS framework
 - **Vite**: Fast build tool and dev server
 - **Axios**: HTTP client for API requests
 
 ### DevOps
+
 - **GitLab CI/CD**: Continuous integration and deployment
 - **Docker**: Containerization (optional)
 
@@ -99,119 +107,168 @@ CiteMe-Project/
 ### Backend Setup
 
 1. **Clone the repository**
+
    ```bash
    git clone https://projects.cs.nott.ac.uk/comp2002/2025-2026/team38_project.git
-   cd CiteMe-Project
+   cd team38_project
    ```
 
 2. **Create a virtual environment**
+
    ```bash
    python -m venv venv
    source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```
 
 3. **Install dependencies**
+
    ```bash
    pip install -r requirements.txt
    ```
 
-4. **Download spaCy model**
+   The spaCy transformer model (`en_core_web_trf`) will be automatically downloaded during the pip installation process.
+
+4. **Set up environment variables**
+
+   Create a `.env` file in the `backend` directory with the following variables:
+
    ```bash
-   python -m spacy download en_core_web_sm
+   # Tavily API for evidence retrieval
+   TAVILY_API_KEY=your_tavily_api_key
+   
+   # Optional: For LLM-based scoring (choose one)
+   GROQ_API_KEY=your_groq_api_key  # For Groq API
+   # OR use local Ollama (no API key needed, see backend README for setup)
    ```
 
-5. **Set up environment variables**
-   ```bash
-   # Create .env file in backend directory
-   GOOGLE_API_KEY=your_google_api_key
-   GOOGLE_SEARCH_ENGINE_ID=your_search_engine_id
-   BING_API_KEY=your_bing_api_key
-   ```
+5. **Run the backend**
 
-6. **Run the backend**
    ```bash
    cd backend
-   uvicorn app.main:app --reload
+   uvicorn main:app --host 0.0.0.0 --port 7860
    ```
 
-The API will be available at `http://localhost:8000`
+   The API will be available at `http://localhost:7860`
 
 ### Frontend Setup
 
 1. **Install dependencies**
+
    ```bash
    cd frontend
    npm install
    ```
 
 2. **Run the development server**
+
    ```bash
    npm run dev
    ```
 
-The frontend will be available at `http://localhost:5173`
+The frontend will be available at `http://localhost:3000`
 
 ## 💻 Usage
 
 ### API Endpoints
 
-#### Extract Claims and Entities
-```bash
-POST /api/extraction/extract
-Content-Type: application/json
+#### Health Check
 
+```bash
+GET /
+```
+
+Example response:
+
+```json
 {
-  "text": "The Earth revolves around the Sun."
+  "status": "CiteMe is running!",
+  "version": "1.0.0"
 }
 ```
 
-#### Search for Sources
+#### Retrieve References and Verify Claims
+
 ```bash
-POST /api/retrieval/search
+POST /retrieve-references
 Content-Type: application/json
 
 {
-  "query": "Earth revolves around Sun",
-  "max_results": 10
+  "text": "The Earth revolves around the Sun. Python is a programming language."
 }
 ```
 
-#### Score Credibility
-```bash
-POST /api/scoring/score
-Content-Type: application/json
+Response format:
 
+```json
 {
-  "claim": "The Earth revolves around the Sun.",
-  "sources": [...]
+  "retrieved_references": [
+    {
+      "claim": "The Earth revolves around the Sun.",
+      "is_claim": true,
+      "verdict": "True",
+      "truth_score": 0.95,
+      "reasoning": "Well-established astronomical fact...",
+      "references": [
+        {
+          "title": "Earth's orbit",
+          "url": "https://...",
+          "content": "..."
+        }
+      ]
+    }
+  ]
 }
 ```
+
+**Parameters:**
+
+- `text` (string, required): Input text containing claims to verify. The system will automatically extract individual sentences and identify which ones are factual claims.
+
+**Response fields:**
+
+- `claim`: The extracted claim text
+- `is_claim`: Whether the sentence was identified as a factual claim
+- `verdict`: True, False, or Uncertain
+- `truth_score`: Credibility score (0.00-1.00)
+  - 0.90-1.00: Definitely True
+  - 0.70-0.89: Mostly True
+  - 0.50: Uncertain
+  - 0.10-0.30: Mostly False
+  - 0.00-0.09: Definitely False
+- `reasoning`: Explanation for the verdict based on retrieved evidence
+- `references`: List of web sources found supporting/contradicting the claim
 
 ### Frontend Usage
 
-1. Open the application in your browser
+1. Open the application in your browser at `http://localhost:3000`
 2. Paste or type the text you want to verify
-3. Click "Extract Claims" to identify claims
-4. Click "Search Sources" to find relevant sources
-5. View credibility scores and explanations
+3. Click "Submit" or the appropriate button to send the text for analysis
+4. The system will:
+   - Extract individual claims from your text
+   - Retrieve relevant sources for each claim
+   - Calculate credibility scores based on evidence
+5. View the analysis results including verdicts, truth scores, and supporting/contradicting sources
 
 ## 📚 API Documentation
 
 Once the backend is running, visit:
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
+
+- **Swagger UI**: <http://localhost:7860/docs>
+- **ReDoc**: <http://localhost:7860/redoc>
 
 ## 🔧 Development
 
 ### Running Tests
 
 **Backend Tests**
+
 ```bash
 cd backend
 pytest app/tests/
 ```
 
 **Frontend Tests**
+
 ```bash
 cd frontend
 npm test

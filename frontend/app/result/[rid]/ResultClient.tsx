@@ -172,9 +172,8 @@ export default function ResultClient({ rid }: ResultClientProps) {
           throw new Error("No text found for this analysis");
         }
 
-        // Get API base URL from environment variable (default: http://localhost:8000)
         const apiBaseUrl =
-          process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+          process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:7890";
 
         // POST request to /retrieve-references
         const response = await fetch(`${apiBaseUrl}/retrieve-references`, {
