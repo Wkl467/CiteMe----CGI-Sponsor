@@ -16,7 +16,8 @@ class ClaimDetector:
         res = self.classifier(sentence, candidate_labels=self.labels)
         score = dict(zip(res["labels"], res["scores"]))["factual claim"]
         score = self._penalize_opinion(sentence.lower(), score)
-        return score >= 0.6, round(score, 3)
+        print(f"[Claim Detection] '{sentence[:30]}...' -> Factual Score: {score:.3f}")
+        return score >= 0.40, round(score, 3)
 
     def _penalize_opinion(self, s: str, score: float) -> float:
         if any(cue in s for cue in OPINION_CUES):

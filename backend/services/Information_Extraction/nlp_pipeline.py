@@ -6,12 +6,12 @@ import spacy
 
 class NLPPipeline:
     def __init__(self):
-        print("🚀 Initializing NLP Pipeline...")
+        print("Initializing NLP Pipeline...")
         self.claim_detector = ClaimDetector()
         self.entity_extractor = EntityExtractor()
         self.keyword_extractor = KeywordExtractor()
         self.spacy_nlp = spacy.load("en_core_web_trf")
-        print("✅ NLP Pipeline Ready!")
+        print("NLP Pipeline Ready!")
 
     def process_text(self, text: str):
         doc = self.spacy_nlp(text)
