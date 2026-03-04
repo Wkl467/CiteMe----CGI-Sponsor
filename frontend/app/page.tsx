@@ -90,21 +90,71 @@ const ReviewCard = ({
 };
 
 export default function Home() {
-  const router = useRouter();
-  const [text, setText] = useState("");
+    const router = useRouter();
+    const [text, setText] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = () => {
-    if (!text.trim()) {
-      alert("Please enter some text to analyze.");
-      return;
-    }
+    // Check if the input is a URL
+    const isUrl = text.trim().startsWith("https://") || text.trim().startsWith("http://");
 
-    const rid = `${Date.now()}-${Math.random()
-      .toString(36)
-      .substring(2, 9)}`;
-    sessionStorage.setItem(`text-${rid}`, text);
-    router.push(`/result/${rid}`);
-  };
+    const handleSubmit = async () => {
+        if (!text.trim()) {
+            alert("Please enter some text to analyze.");
+            return;
+        }
+        
+        // If it's a URL, fetch content from crawler first
+        if (isUrl) {
+            setIsLoading(true);
+            try {
+                const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:7890";
+                const response = await fetch(`${apiBaseUrl}/crawler`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ url: text.trim() }),
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch content from URL");
+                }
+
+                const data = await response.json();
+                
+                // Set the content from the response to textarea
+                if (data.content) {
+                    setText(data.content);
+                    setIsLoading(false);
+                    
+                    // Continue with normal analysis after a brief delay
+                    setTimeout(() => {
+                        analyzeText(data.content);
+                    }, 100);
+                } else {
+                    throw new Error("No content returned from URL");
+                }
+            } catch (error) {
+                setIsLoading(false);
+                alert("Failed to fetch content from URL. Please try again.");
+                console.error(error);
+            }
+        } else {
+            // Normal text analysis
+            analyzeText(text);
+        }
+    };
+
+    const analyzeText = (textToAnalyze: string) => {
+        // Generate a unique ID for this analysis
+        const rid = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+        
+        // Store the text in sessionStorage
+        sessionStorage.setItem(`text-${rid}`, textToAnalyze);
+        
+        // Navigate to result page
+        router.push(`/result/${rid}`);
+    };
 
   return (
     <>
@@ -131,25 +181,43 @@ export default function Home() {
             </div>
 
             <div className="relative mt-8 w-full transition-all">
-              <Textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Paste any text, article, or claim to verify its accuracy and get credibility scores..."
-                className="overflow-y-auto placeholder:text-gray-550 transition-all duration-300 min-h-20 max-h-[200px] h-auto w-full bg-gray-300/30 backdrop-blur-md border border-black/25 shadow-md p-3 pl-5 resize-none focus:min-h-[200px] focus:outline-none focus:ring-0 focus:!border-black/20 rounded-[18px]"
-              />
+                            <Textarea
+                                value={text}
+                                onChange={(e) => setText(e.target.value)}
+                                disabled={isLoading}
+                                placeholder="Paste any text, article, or a URL directly to verify its accuracy and get credibility scores..."
+                                className={cn(
+                                    "overflow-y-auto placeholder:text-gray-550 transition-all duration-300 w-full border border-black/25 shadow-md backdrop-blur-md p-3 pl-5 resize-none rounded-[18px]",
+                                    isUrl 
+                                        ? "min-h-12 max-h-12 h-12 bg-gray-300/30" // URL mode: single line, no expansion
+                                        : "min-h-20 max-h-[200px] h-auto bg-gray-300/30 focus:min-h-[200px] focus:outline-none focus:ring-0 focus:border-black/20! ", // Normal mode: auto expand on focus
+                                    isLoading && "bg-white/80 cursor-not-allowed" // Loading state: white background
+                                )}
+                            />
 
-              <button
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={handleSubmit}
-                aria-label="Submit text for analysis"
-                className="absolute bottom-0 right-0 m-1 rounded-full bg-green-500 h-10 w-10 flex items-center justify-center cursor-pointer text-white shadow-lg transition-all duration-150 ease-out hover:scale-105 hover:bg-green-600 active:scale-95 active:bg-green-500/60 active:shadow-inner active:translate-y-[1px]"
-              >
-                <Icon icon="lucide:arrow-right" width="20" height="20" />
-              </button>
+
+                            <button
+                                onClick={handleSubmit}
+                                onMouseDown={(e) => e.preventDefault()}
+                                disabled={isLoading}
+                                aria-label="Submit text for analysis"
+                                className={cn(
+                                    "absolute bottom-0 right-0 m-1 rounded-full h-10 w-10 flex items-center justify-center text-white shadow-lg transition-all duration-150 ease-out ",
+                                    isLoading 
+                                        ? "bg-gray-400 cursor-not-allowed" 
+                                        : "bg-green-500 cursor-pointer hover:bg-green-600 hover:scale-105 active:scale-95 active:bg-green-500/60 active:shadow-inner active:translate-y-px"
+                                )}
+                            >
+                                {isLoading ? (
+                                    <Icon icon="lucide:loader-2" width="20" height="20" className="animate-spin" />
+                                ) : (
+                                    <Icon icon="lucide:arrow-right" width="20" height="20" />
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
-      </div>
 
       <section className="w-full bg-green-400 py-16 h-[800px] flex items-center justify-center">
         <div className="max-w-7xl mx-auto flex items-center justify-between py-6 px-6">
