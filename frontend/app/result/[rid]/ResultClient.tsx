@@ -57,6 +57,24 @@ interface ResultClientProps {
   rid: string;
 }
 
+function normalizeResultData(resultData: ResultData): ResultData {
+  return {
+    ...resultData,
+    totalScore: Math.round(resultData.totalScore),
+    segments: resultData.segments.map((segment) => ({
+      ...segment,
+      confidenceScore:
+        segment.confidenceScore !== undefined
+          ? Math.round(segment.confidenceScore)
+          : undefined,
+    })),
+    assertionDetails: resultData.assertionDetails.map((detail) => ({
+      ...detail,
+      confidenceScore: Math.round(detail.confidenceScore),
+    })),
+  };
+}
+
 /**
  * Convert API response to ResultData format
  * - Filters based on is_claim field
@@ -92,7 +110,7 @@ function convertApiResponseToResultData(
   const assertionDetails: AssertionDetail[] = validClaims.map((ref, index) => ({
     id: `assertion-${index}`,
     text: ref.claim,
-    confidenceScore: ref.truth_score * 100,
+    confidenceScore: Math.round(ref.truth_score * 100),
     sources: ref.references.map((r) => `${r.title} - ${r.url}`),
     explanation: ref.reasoning,
     evidence:
@@ -120,7 +138,7 @@ function convertApiResponseToResultData(
       segments.push({
         text: ref.claim,
         isAssertion: true,
-        confidenceScore: ref.truth_score * 100,
+        confidenceScore: Math.round(ref.truth_score * 100),
         assertionId: `assertion-${idx}`,
       });
 
@@ -136,7 +154,7 @@ function convertApiResponseToResultData(
   }
 
   return {
-    totalScore: Math.round(totalScore * 10) / 10,
+    totalScore: Math.round(totalScore),
     segments,
     assertionDetails,
   };
@@ -157,12 +175,12 @@ export default function ResultClient({ rid }: ResultClientProps) {
         const cachedResult = sessionStorage.getItem(`result-${rid}`);
         if (cachedResult) {
           try {
-            const resultData = JSON.parse(cachedResult);
+            const resultData = normalizeResultData(JSON.parse(cachedResult));
             setData(resultData);
             setLoading(false);
             return;
           } catch (parseError) {
-            console.warn("Failed to parse cached result, fetching new data");
+            console.warn("Failed to parse cached result, fetching new data", parseError);
           }
         }
 
@@ -191,7 +209,9 @@ export default function ResultClient({ rid }: ResultClientProps) {
         const apiResponse: ApiResponse = await response.json();
 
         // Convert API response to ResultData format
-        const resultData = convertApiResponseToResultData(apiResponse, text);
+        const resultData = normalizeResultData(
+          convertApiResponseToResultData(apiResponse, text)
+        );
         
         // Cache the result
         sessionStorage.setItem(`result-${rid}`, JSON.stringify(resultData));
@@ -335,7 +355,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span className={`text-5xl font-bold ${getScoreTextColor(data.totalScore)}`}>
-                      {data.totalScore.toFixed(1)}
+                      {data.totalScore}
                     </span>
                     <span className="text-sm text-muted-foreground mt-1">Grade {getScoreGrade(data.totalScore)}</span>
                   </div>
@@ -364,7 +384,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
                           style={{width:dist.percentage+"%"}}
                         > 
                             <span className="text-xs font-semibold text-white">
-                            {dist.percentage.toFixed(1)}%
+                            {Math.round(dist.percentage)}%
                             </span>
                         </div>
                       </div>
