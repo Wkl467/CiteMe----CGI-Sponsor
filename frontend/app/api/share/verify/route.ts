@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import crypto from "crypto";
+
+const supabase = createClient(
+  process.env.SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
+
+function hashPassword(password: string) {
+  return crypto.createHash("sha256").update(password).digest("hex");
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { share_code, password } = body;
+
+    if (!share_code || !password) {
+      return NextResponse.json(
+        { error: "share_code and password are required" },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await supabase
+      .from("results_sharing")
+      .select("password_hash")
+      .eq("share_code", share_code)
+      .single();
+
+    if (error || !data) {
+      return NextResponse.json(
+        { error: "Share not found" },
+        { status: 404 }
+      );
+    }
+
+    const hashedInput = hashPassword(password);
+
+    if (data.password_hash !== hashedInput) {
+      return NextResponse.json(
+        { error: "Incorrect password" },
+        { status: 401 }
+      );
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err.message || "Internal server error" },
+      { status: 500 }
+    );
+  }
+}

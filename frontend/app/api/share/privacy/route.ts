@@ -1,0 +1,71 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import crypto from "crypto";
+
+const supabase = createClient(
+  process.env.SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
+
+function hashPassword(password: string) {
+  return crypto.createHash("sha256").update(password).digest("hex");
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { share_code, owner_uid, is_private, password } = body;
+
+    if (!share_code || !owner_uid) {
+      return NextResponse.json(
+        { error: "share_code and owner_uid are required" },
+        { status: 400 }
+      );
+    }
+
+    const { data: existing, error: fetchError } = await supabase
+      .from("results_sharing")
+      .select("share_code, owner_uid, password_hash")
+      .eq("share_code", share_code)
+      .single();
+
+    if (fetchError || !existing) {
+      return NextResponse.json(
+        { error: "Share not found" },
+        { status: 404 }
+      );
+    }
+
+    if (existing.owner_uid !== owner_uid) {
+      return NextResponse.json(
+        { error: "Not authorized" },
+        { status: 403 }
+      );
+    }
+
+    const updateData = is_private
+      ? { password_hash: hashPassword(password) }
+      : { password_hash: null };
+
+    const { data, error } = await supabase
+      .from("results_sharing")
+      .update(updateData)
+      .eq("share_code", share_code)
+      .select("*")
+      .single();
+
+    if (error) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ data });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err.message || "Internal server error" },
+      { status: 500 }
+    );
+  }
+}

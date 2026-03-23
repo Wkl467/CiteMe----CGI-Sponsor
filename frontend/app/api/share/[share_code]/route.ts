@@ -8,9 +8,9 @@ const supabase = createClient(
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { share_code: string } }
+  { params }: { params: Promise<{ share_code: string }> }
 ) {
-  const { share_code } = params;
+  const { share_code } = await params;
 
   if (!share_code) {
     return NextResponse.json(
@@ -24,7 +24,6 @@ export async function GET(
       .from("results_sharing")
       .select("*")
       .eq("share_code", share_code)
-      .limit(1)
       .single();
 
     if (error || !data) {
@@ -34,11 +33,13 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ data });
-
+    return NextResponse.json({
+      data,
+      requiresPassword: !!data.password_hash,
+    });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err.message },
+      { error: err.message || "Internal server error" },
       { status: 500 }
     );
   }

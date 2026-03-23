@@ -160,10 +160,28 @@ function convertApiResponseToResultData(
   };
 }
 
+// Generate or retrieve a persistent owner UID for sharing purposes (session based)
+function getOwnerUid() {
+  const existing = localStorage.getItem("owner_uid");
+  if (existing) return existing;
+
+  const newUid = crypto.randomUUID();
+  localStorage.setItem("owner_uid", newUid);
+  return newUid;
+}
+
+
 export default function ResultClient({ rid }: ResultClientProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<ResultData | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [showPasswordPrompt, setShowPasswordPrompt] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [shareCodeBanner, setShareCodeBanner] = useState<string | null>(null);
+  const [showCreatePrivatePrompt, setShowCreatePrivatePrompt] = useState(false);
+  const [newPrivateCode, setNewPrivateCode] = useState("");
 
   useEffect(() => {
     async function fetchData() {
@@ -171,11 +189,30 @@ export default function ResultClient({ rid }: ResultClientProps) {
         setLoading(true);
         setError(null);
 
-        // Check if result is already cached
+        const owner_uid = getOwnerUid();
+        const sessionAccessKey = `share-access-${rid}`;
+
+        /*
+          Numbers used in comments are related to the UML sequence diagram for the result page flow
+          with new Supabase and link sharing functionality.
+        */
+
+        // (1) Check if result is already cached
         const cachedResult = sessionStorage.getItem(`result-${rid}`);
         if (cachedResult) {
           try {
             const resultData = normalizeResultData(JSON.parse(cachedResult));
+
+            const shareResponse = await fetch(`/api/share/${rid}`);
+            if (shareResponse.ok) {
+              const shareJson = await shareResponse.json();
+              const row = shareJson.data;
+              const owner_uid = getOwnerUid();
+
+              setIsOwner(row?.owner_uid === owner_uid);
+              setIsPrivate(!!row?.password_hash);
+            }
+
             setData(resultData);
             setLoading(false);
             return;
@@ -184,6 +221,41 @@ export default function ResultClient({ rid }: ResultClientProps) {
           }
         }
 
+        // (2) Check if a shared result already exists in the database
+        const shareResponse = await fetch(`/api/share/${rid}`);
+
+        if (shareResponse.ok) {
+          const shareJson = await shareResponse.json();
+          const row = shareJson.data;
+          const storedResult = row?.results;
+          const storedOwnerUid = row?.owner_uid ?? null;
+          const requiresPassword = !!row?.password_hash;
+          const alreadyUnlocked = sessionStorage.getItem(sessionAccessKey) === "true";
+
+          setIsOwner(storedOwnerUid === owner_uid);
+          setIsPrivate(requiresPassword);
+
+          if (requiresPassword && storedOwnerUid !== owner_uid && !alreadyUnlocked) {
+            setShowPasswordPrompt(true);
+            setLoading(false);
+            return;
+          }
+
+          if (storedResult) {
+            const resultData = normalizeResultData(storedResult as ResultData);
+
+            sessionStorage.setItem(`result-${rid}`, JSON.stringify(resultData));
+
+            if (row?.input_text) {
+              sessionStorage.setItem(`text-${rid}`, row.input_text);
+            }
+
+            setData(resultData);
+            return;
+          }
+        }
+
+        // (3) No shared result found, so use local text to generate one
         // Read text from sessionStorage
         const text = sessionStorage.getItem(`text-${rid}`);
         if (!text) {
@@ -213,9 +285,26 @@ export default function ResultClient({ rid }: ResultClientProps) {
           convertApiResponseToResultData(apiResponse, text)
         );
         
+        // Save the result to the database for sharing
+        await fetch("/api/share", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            share_code: rid,
+            results: resultData,
+            input_text: text,
+            owner_uid,
+          }),
+        });
+
         // Cache the result
         sessionStorage.setItem(`result-${rid}`, JSON.stringify(resultData));
+        localStorage.setItem(`result-owner-${rid}`, "true");
         
+        setIsOwner(true);
+        setIsPrivate(false);
         setData(resultData);
       } catch (err) {
         console.error("Error fetching data:", err);
@@ -227,6 +316,121 @@ export default function ResultClient({ rid }: ResultClientProps) {
 
     fetchData();
   }, [rid]);
+
+    async function handlePasswordSubmit() {
+    try {
+      const response = await fetch("/api/share/verify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          share_code: rid,
+          password: passwordInput,
+        }),
+      });
+
+      const json = await response.json();
+
+      if (!response.ok) {
+        alert(json.error || "Incorrect password");
+        return;
+      }
+
+      sessionStorage.setItem(`share-access-${rid}`, "true");
+      setShowPasswordPrompt(false);
+      setPasswordInput("");
+      window.location.reload();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to verify password");
+    }
+  }
+
+  async function handlePrivateToggle(nextValue: boolean) {
+    try {
+      const owner_uid = getOwnerUid();
+
+      if (nextValue) {
+        setShowCreatePrivatePrompt(true);
+        return;
+      }
+
+      const response = await fetch("/api/share/privacy", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          share_code: rid,
+          owner_uid,
+          is_private: false,
+        }),
+      });
+
+      const json = await response.json();
+
+      if (!response.ok) {
+        alert(json.error || "Failed to make link public");
+        return;
+      }
+
+      setIsPrivate(false);
+      sessionStorage.removeItem(`share-access-${rid}`);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to update privacy");
+    }
+  }
+
+  async function copyShareCode() {
+    if (!shareCodeBanner) return;
+
+    try {
+      await navigator.clipboard.writeText(shareCodeBanner);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function handleCreatePrivateCode() {
+    try {
+      const owner_uid = getOwnerUid();
+
+      if (!newPrivateCode.trim()) {
+        alert("Please enter a code");
+        return;
+      }
+
+      const response = await fetch("/api/share/privacy", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          share_code: rid,
+          owner_uid,
+          is_private: true,
+          password: newPrivateCode,
+        }),
+      });
+
+      const json = await response.json();
+
+      if (!response.ok) {
+        alert(json.error || "Failed to make link private");
+        return;
+      }
+
+      setIsPrivate(true);
+      setShareCodeBanner(newPrivateCode);
+      setShowCreatePrivatePrompt(false);
+      setNewPrivateCode("");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to update privacy");
+    }
+  }
 
   // Loading state
   if (loading) {
@@ -249,6 +453,75 @@ export default function ResultClient({ rid }: ResultClientProps) {
       </div>
     );
   }
+
+  if (showPasswordPrompt) {
+    return (
+      <div className="relative z-10 container mx-auto px-4 py-12 max-w-3xl">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-8 shadow-xl border border-slate-200 dark:border-slate-800 text-center">
+          <div className="text-4xl mb-4">🔒</div>
+          <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-2">
+            This result is private
+          </h2>
+          <p className="text-slate-600 dark:text-slate-400 mb-6">
+            Enter the shared code to continue.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <input
+              type="password"
+              value={passwordInput}
+              onChange={(e) => setPasswordInput(e.target.value)}
+              placeholder="Enter code"
+              className="w-full sm:w-auto min-w-[260px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-4 py-2 text-slate-900 dark:text-slate-100"
+            />
+            <button
+              onClick={handlePasswordSubmit}
+              className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition"
+            >
+              Unlock
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  {showCreatePrivatePrompt && (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl max-w-md w-full mx-4 border border-slate-200 dark:border-slate-800">
+        <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-100 mb-2">
+          Make link private
+        </h2>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+          Enter a code people will need to access this result.
+        </p>
+        <input
+          type="text"
+          value={newPrivateCode}
+          onChange={(e) => setNewPrivateCode(e.target.value)}
+          placeholder="Enter private code"
+          className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-4 py-2 text-slate-900 dark:text-slate-100 mb-4"
+        />
+
+        <div className="flex justify-end gap-2">
+          <button
+            onClick={() => {
+              setShowCreatePrivatePrompt(false);
+              setNewPrivateCode("");
+            }}
+            className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleCreatePrivateCode}
+            className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition"
+          >
+            Save code
+          </button>
+        </div>
+      </div>
+    </div>
+  )}
 
   // Error state
   if (error || !data) {
@@ -299,6 +572,73 @@ export default function ResultClient({ rid }: ResultClientProps) {
 
   return (
     <div className="relative z-10 container mx-auto px-4 py-12 max-w-5xl">
+        {showCreatePrivatePrompt && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl max-w-md w-full mx-4 border border-slate-200 dark:border-slate-800">
+              <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-100 mb-2">
+                Make link private
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                Enter a code people will need to access this result.
+              </p>
+              <input
+                type="text"
+                value={newPrivateCode}
+                onChange={(e) => setNewPrivateCode(e.target.value)}
+                placeholder="Enter private code"
+                className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-4 py-2 text-slate-900 dark:text-slate-100 mb-4"
+              />
+
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => {
+                    setShowCreatePrivatePrompt(false);
+                    setNewPrivateCode("");
+                  }}
+                  className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreatePrivateCode}
+                  className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition"
+                >
+                  Save code
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {shareCodeBanner && (
+        <div className="mb-6 rounded-xl border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <p className="font-semibold text-green-800 dark:text-green-300">
+              Link is now private
+            </p>
+            <p className="text-sm text-green-700 dark:text-green-400">
+              Use this code to share access:
+            </p>
+            <p className="mt-1 font-mono text-sm break-all text-slate-900 dark:text-slate-100">
+              {shareCodeBanner}
+            </p>
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              onClick={copyShareCode}
+              className="px-3 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition"
+            >
+              Copy code
+            </button>
+            <button
+              onClick={() => setShareCodeBanner(null)}
+              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       {/* Header Section */}
       <div className="text-center mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-linear-to-r from-green-600 to-green-600">
@@ -310,6 +650,18 @@ export default function ResultClient({ rid }: ResultClientProps) {
             {rid}
           </span>
         </p>
+        {isOwner && (
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isPrivate}
+                onChange={(e) => handlePrivateToggle(e.target.checked)}
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Private link</span>
+            </label>
+          </div>
+        )}
       </div>
 
       {/* Overall Score Card */}
