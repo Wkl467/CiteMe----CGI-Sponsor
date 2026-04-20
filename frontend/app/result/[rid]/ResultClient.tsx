@@ -652,14 +652,17 @@ export default function ResultClient({ rid }: ResultClientProps) {
         </p>
         {isOwner && (
           <div className="mt-4 flex items-center justify-center gap-3">
-            <label className="flex items-center gap-2 cursor-pointer">
+            {/* <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isPrivate}
                 onChange={(e) => handlePrivateToggle(e.target.checked)}
               />
               <span className="text-sm text-slate-700 dark:text-slate-300">Private link</span>
-            </label>
+            </label> */}
+            <button type="button" className="px-4 py-4 rounded-lg bg-green-600 text-white hover:bg-green-700 transition" onClick={() => handlePrivateToggle(!isPrivate)}>
+              {isPrivate ? "🔒 Link is private" : "🔓 Link is public"}
+            </button>
           </div>
         )}
       </div>

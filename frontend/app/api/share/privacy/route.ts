@@ -4,7 +4,7 @@ import crypto from "crypto";
 
 const supabase = createClient(
   process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
+  process.env.SUPABASE_SECRET_KEY!
 );
 
 function hashPassword(password: string) {
@@ -23,11 +23,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (is_private && !password) {
+      return NextResponse.json(
+        { error: "password is required when enabling privacy" },
+        { status: 400 }
+      );
+    }
+
     const { data: existing, error: fetchError } = await supabase
       .from("results_sharing")
-      .select("share_code, owner_uid, password_hash")
+      .select("share_id, share_code, owner_uid, password_hash, created_at")
       .eq("share_code", share_code)
-      .single();
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
     if (fetchError || !existing) {
       return NextResponse.json(
@@ -47,24 +56,26 @@ export async function POST(req: NextRequest) {
       ? { password_hash: hashPassword(password) }
       : { password_hash: null };
 
+    console.log("share id", existing.share_id, "update data", updateData);
+    
     const { data, error } = await supabase
       .from("results_sharing")
       .update(updateData)
-      .eq("share_code", share_code)
-      .select("*")
-      .single();
+      .eq("share_id", existing.share_id)
+      .select()
+      .maybeSingle();
 
-    if (error) {
+    if (error || !data) {
       return NextResponse.json(
-        { error: error.message },
+        { error: error?.message ?? "Failed to update share privacy" },
         { status: 500 }
       );
     }
 
     return NextResponse.json({ data });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err.message || "Internal server error" },
+      { error: err instanceof Error ? err.message : "Internal server error" },
       { status: 500 }
     );
   }

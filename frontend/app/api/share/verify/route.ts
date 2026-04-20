@@ -4,7 +4,7 @@ import crypto from "crypto";
 
 const supabase = createClient(
   process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
+  process.env.SUPABASE_SECRET_KEY!
 );
 
 function hashPassword(password: string) {
@@ -25,9 +25,11 @@ export async function POST(req: NextRequest) {
 
     const { data, error } = await supabase
       .from("results_sharing")
-      .select("password_hash")
+      .select("password_hash, created_at")
       .eq("share_code", share_code)
-      .single();
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
     if (error || !data) {
       return NextResponse.json(
@@ -46,9 +48,9 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err.message || "Internal server error" },
+      { error: err instanceof Error ? err.message : "Internal server error" },
       { status: 500 }
     );
   }

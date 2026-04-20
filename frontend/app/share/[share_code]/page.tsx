@@ -1,8 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { supabase } from "@/services/Link_Sharing/share_service";
 import { RetroGrid } from "@/components/ui/retro-grid";
 import { GradedText } from "@/components/ui/graded-text";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,19 +27,19 @@ export default function ShareResultPage({ params }: PageProps) {
   useEffect(() => {
     const fetchSharedResult = async () => {
       try {
-        const { data, error } = await supabase
-          .from("results_sharing")
-          .select("*")
-          .eq("share_code", share_code)
-          .single();
+        const response = await fetch(`/api/share/${share_code}`, {
+          cache: "no-store",
+        });
 
-        if (error) {
+        if (!response.ok) {
           setError("Failed to fetch shared result.");
           setLoading(false);
           return;
         }
 
-        setResult(data);
+        const payload = await response.json();
+
+        setResult(payload.data ?? null);
         setLoading(false);
       } catch (err) {
         console.error(err);
