@@ -3,11 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "concurrently -n \"docs,next\" -c \"cyan,green\" \"pnpm docs:dev\" \"next dev\"",
+    "dev:next": "next dev",
+    "dev:docs": "pnpm docs:dev",
+    "build": "pnpm docs:build && next build",
     "start": "next start",
     "preinstall": "npx only-allow pnpm",
-    "lint": "eslint"
+    "lint": "eslint",
+    "docs:dev": "cd .. && pnpm docs:dev",
+    "docs:build": "cd .. && pnpm docs:build",
+    "docs:preview": "cd .. && pnpm docs:preview"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",
@@ -30,6 +35,7 @@
     "@types/node": "^20.19.25",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "concurrently": "^9.0.0",
     "eslint": "^9.39.1",
     "eslint-config-next": "16.0.1",
     "tailwindcss": "^4.1.17",

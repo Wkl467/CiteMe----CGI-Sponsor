@@ -32,7 +32,7 @@ export function Footer() {
                         <h4 className="text-lg font-semibold mb-4">Resources</h4>
                         <ul className="space-y-2">
                             <li>
-                                <Link href="/docs" className="text-gray-400 hover:text-green-400 transition">
+                                <Link href="/docs/" className="text-gray-400 hover:text-green-400 transition">
                                     Docs
                                 </Link>
                             </li>
