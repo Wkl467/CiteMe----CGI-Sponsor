@@ -95,12 +95,15 @@ create index IF not exists idx_results_sharing_code on public.results_sharing us
 
 ## 10.5 Frontend Setup
 
+All frontend commands are run from the **project root**. The root workspace configuration automatically manages both the frontend and the documentation site.
+
 ### 10.5.1 Install Node.js Dependencies
 
 ```bash
-cd frontend
 pnpm install
 ```
+
+This installs all workspace packages, including both the root tooling (VitePress) and the `frontend/` dependencies.
 
 ### 10.5.2 Configure API Endpoint (Optional)
 
@@ -114,18 +117,26 @@ SUPABASE_SECRET_KEY=your_service_secret_key
 
 ### 10.5.3 Run the Development Server
 
+From the project root:
+
 ```bash
 pnpm dev
 ```
 
-The frontend will be available at `http://localhost:3000`.
+This concurrently starts:
+- **Next.js** at `http://localhost:3000`
+- **VitePress docs** at `http://localhost:3000/docs/` (proxied from port 5174)
 
 ### 10.5.4 Build for Production
+
+From the project root:
 
 ```bash
 pnpm build
 pnpm start
 ```
+
+This builds the VitePress docs first, then the Next.js app. The docs are embedded under `/docs/` in the production site.
 
 ## 10.6 Docker Deployment
 
@@ -215,8 +226,9 @@ python cli.py "The Earth is the third planet from the Sun."
 
 ### 10.8.4 Frontend Build Verification
 
+From the project root:
+
 ```bash
-cd frontend
 pnpm build
 # Should complete without errors
 ```
