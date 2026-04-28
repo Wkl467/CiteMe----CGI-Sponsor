@@ -1,5 +1,11 @@
 # 1. Introduction
 
+::: tip 📄 Download as PDF
+Prefer to read offline? You can download the complete user manual as a PDF document.
+
+[** Download Cite Me User Manual (PDF)**](/downloads/CiteMe_User_Manual.pdf)
+:::
+
 In today's digital age, misinformation spreads faster than ever before. News articles, social media posts, research summaries, and opinion pieces can all contain factual claims that range from fully accurate to dangerously misleading. Determining the credibility of information has become one of the most important skills for anyone engaging with online content.
 
 Cite Me is an AI-powered fact-verification platform designed to help you assess the credibility of text-based claims quickly and transparently. Whether you are a student verifying sources for an academic essay, a journalist fact-checking a breaking story, a researcher reviewing literature, or simply a curious reader wanting to know if something you read is true, Cite Me provides you with an objective, evidence-based credibility analysis.
