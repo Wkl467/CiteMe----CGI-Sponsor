@@ -7,11 +7,11 @@ hero:
   text: "Document Center for Cite Me project"
   actions:
     - theme: brand
+      text: User Manual
+      link: /user-manual/01-introduction
+    - theme: alt
       text: Software Manual
       link: /software-manual/01-introduction
-    - theme: alt
-      text: API Examples
-      link: /api-examples
 
 # features:
 #   - title: Feature A
