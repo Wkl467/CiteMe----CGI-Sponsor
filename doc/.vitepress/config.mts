@@ -12,10 +12,27 @@ export default defineConfig({
     // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: 'Home', link: '/' },
+      { text: 'User Manual', link: '/user-manual/01-introduction' },
       { text: 'Software Manual', link: '/software-manual/01-introduction' }
     ],
 
     sidebar: [
+      {
+        text: 'User Manual',
+        items: [
+          { text: 'Introduction', link: '/user-manual/01-introduction' },
+          { text: 'System Requirements', link: '/user-manual/02-system-requirements' },
+          { text: 'Getting Started', link: '/user-manual/03-getting-started' },
+          { text: 'Features and Functionality', link: '/user-manual/04-features' },
+          { text: 'Tips for Best Results', link: '/user-manual/05-tips' },
+          { text: 'Troubleshooting', link: '/user-manual/06-troubleshooting' },
+          { text: 'Data Gathering and Privacy', link: '/user-manual/07-privacy' },
+          { text: 'Frequently Asked Questions', link: '/user-manual/08-faq' },
+          { text: 'Caveats and Important Notices', link: '/user-manual/09-caveats' },
+          { text: 'Contact and Support', link: '/user-manual/10-contact' },
+          { text: 'Appendix: Score Reference Guide', link: '/user-manual/11-appendix' },
+        ]
+      },
       {
         text: 'Software Manual',
         items: [
