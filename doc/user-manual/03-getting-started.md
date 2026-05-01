@@ -61,7 +61,7 @@ Key elements visible on the homepage include:
 
 Type or paste any text or URL directly into the input box. The placeholder text will disappear as soon as you begin typing. As shown in Figure 2, the user has entered a short factual claim: "Argentina won the 2022 FIFA World Cup". You may submit a short claim like this, a paragraph from an article, an entire essay, or a URL to a web page.
 
-![The homepage with a sample claim entered](./images/homepage-with-text.JPEG)
+![The homepage with a sample claim entered](./images/homepage-with-text.jpeg)
 
 *Figure 2: The homepage after a user has entered a sample claim. The submit button on the right remains visible and is ready to be clicked.*
 
