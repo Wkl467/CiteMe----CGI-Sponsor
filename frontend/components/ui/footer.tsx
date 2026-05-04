@@ -37,18 +37,23 @@ export function Footer() {
                                 </Link>
                             </li>
                             <li>
-                                <Link href="/about" className="text-gray-400 hover:text-green-400 transition">
+                                <Link href="/docs/user-manual/01-introduction.html" className="text-gray-400 hover:text-green-400 transition">
                                     About Us
                                 </Link>
                             </li>
                             <li>
-                                <Link href="/help" className="text-gray-400 hover:text-green-400 transition">
+                                <Link href="/docs/user-manual/08-faq.html" className="text-gray-400 hover:text-green-400 transition">
                                     Help Center
                                 </Link>
                             </li>
                             <li>
-                                <Link href="/contact" className="text-gray-400 hover:text-green-400 transition">
+                                <Link href="/docs/user-manual/10-contact.html" className="text-gray-400 hover:text-green-400 transition">
                                     Contact
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/docs/software-manual/01-introduction.html" className="text-gray-400 hover:text-green-400 transition">
+                                    Software Manual
                                 </Link>
                             </li>
                         </ul>

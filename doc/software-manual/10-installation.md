@@ -1,8 +1,8 @@
-# 10. Installation and Build Guide
+# 10. Programmer Installation and Build Manual
 
 ## 10.1 Prerequisites
 
-Ensure the following software is installed on your system:
+Ensure the following software is installed on your system.
 
 | Software | Version | Installation |
 |---|---|---|
@@ -39,9 +39,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 10.3.3 Download spaCy Model
+### 10.3.3 Download the spaCy Model
 
-The transformer-based NER model must be downloaded separately if it is not included in the requirements:
+If `en_core_web_trf` is not installed transitively from the requirements file, download it explicitly:
 
 ```bash
 python -m spacy download en_core_web_trf
@@ -54,11 +54,15 @@ Create a `.env` file in the project root directory:
 ```env
 TAVILY_API_KEY=your_tavily_api_key_here
 GROQ_API_KEY=your_groq_api_key_here
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_SECRET_KEY=your_service_secret_key
 ```
 
-**Obtaining API Keys**:
-- **Tavily**: Register at [tavily.com](https://tavily.com/) to obtain a free API key.
-- **Groq**: Register at [console.groq.com](https://console.groq.com/) to obtain a free API key.
+**Obtaining API keys**:
+
+- **Tavily**: register at [tavily.com](https://tavily.com/) to obtain a free API key.
+- **Groq**: register at [console.groq.com](https://console.groq.com/) to obtain a free API key.
+- **Supabase**: see [§10.4](#104-database-setup) below.
 
 ### 10.3.5 Run the Backend Server
 
@@ -67,15 +71,15 @@ cd backend
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-The API will be available at `http://localhost:8000`. The interactive API documentation (Swagger UI) is available at `http://localhost:8000/docs`.
+The API is then available at `http://localhost:8000`. The interactive OpenAPI documentation (Swagger UI) is at `http://localhost:8000/docs`.
 
-**Note**: The first startup will be slower as NLP models are downloaded and loaded into memory. Subsequent starts will use cached models.
+> The first startup is slower because NLP models are downloaded and loaded into memory. Subsequent starts use cached models.
 
 ## 10.4 Database Setup
 
-The application is integreted with Supabase for data storage. To set up your own Supabase instance, create a project at [supabase.com](https://supabase.com/) and obtain the project URL and service role key. 
+The application persists shared results in Supabase. To set up your own Supabase instance, create a project at [supabase.com](https://supabase.com/) and obtain the project URL and the **service role key** (used server-side by the share API routes).
 
-Then execute the following SQL commands in the Supabase SQL editor to create the necessary tables:
+Then execute the following SQL in the Supabase SQL editor to create the `results_sharing` table.
 
 ```sql
 create table public.results_sharing (
@@ -93,6 +97,12 @@ create table public.results_sharing (
 create index IF not exists idx_results_sharing_code on public.results_sharing using btree (share_code) TABLESPACE pg_default;
 ```
 
+The schema can be summarised as the following entity-relationship sketch.
+
+![Entity-relationship diagram for the results_sharing table](images/database-model.png)
+
+`share_code` is the dynamic URL segment (`/share/[share_code]`); `owner_uid` is generated client-side via `crypto.randomUUID()` and persisted in `localStorage` so that only the original creator can change privacy settings on a share.
+
 ## 10.5 Frontend Setup
 
 All frontend commands are run from the **project root**. The root workspace configuration automatically manages both the frontend and the documentation site.
@@ -105,15 +115,17 @@ pnpm install
 
 This installs all workspace packages, including both the root tooling (VitePress) and the `frontend/` dependencies.
 
-### 10.5.2 Configure API Endpoint (Optional)
+### 10.5.2 Configure API Endpoint and Supabase
 
-If the backend is running on a non-default address, create a `.env.local` file in the `frontend/` directory:
+If the backend is running on a non-default address or you want to keep the Supabase keys out of the project root, create `frontend/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_SECRET_KEY=your_service_secret_key
 ```
+
+Only `NEXT_PUBLIC_*` variables are exposed to the browser. `SUPABASE_SECRET_KEY` is read only inside server-side route handlers.
 
 ### 10.5.3 Run the Development Server
 
@@ -124,8 +136,9 @@ pnpm dev
 ```
 
 This concurrently starts:
+
 - **Next.js** at `http://localhost:3000`
-- **VitePress docs** at `http://localhost:3000/docs/` (proxied from port 5174)
+- **VitePress docs** served on port 5174, surfaced under `http://localhost:3000/docs/` in production builds
 
 ### 10.5.4 Build for Production
 
@@ -136,7 +149,7 @@ pnpm build
 pnpm start
 ```
 
-This builds the VitePress docs first, then the Next.js app. The docs are embedded under `/docs/` in the production site.
+This builds the VitePress docs first and emits them into `frontend/public/docs/`, then builds the Next.js app. The docs are therefore embedded under `/docs/` in the production site.
 
 ## 10.6 Docker Deployment
 
@@ -156,12 +169,13 @@ docker run -p 7860:7860 \
 ```
 
 The Dockerfile:
-1. Uses `python:3.12-slim` as the base image
-2. Installs C/C++ build tools (`g++`, `gcc`, `make`) for native Python dependencies
-3. Creates a non-root user for security
-4. Installs spaCy and downloads the `en_core_web_trf` model
-5. Installs all Python requirements
-6. Runs the FastAPI server via Uvicorn on port 7860
+
+1. Uses `python:3.12-slim` as the base image.
+2. Installs C/C++ build tools (`g++`, `gcc`, `make`) for native Python dependencies.
+3. Creates a non-root user for security.
+4. Installs spaCy and downloads the `en_core_web_trf` model.
+5. Installs all Python requirements.
+6. Runs the FastAPI server via Uvicorn on port 7860.
 
 ### 10.6.3 HuggingFace Spaces Deployment
 
@@ -197,11 +211,11 @@ ollama pull llama3.1:8b
 ollama serve
 ```
 
-The local LLM server will run on `http://localhost:11434`. The scoring module will automatically fall back to Ollama when `GROQ_API_KEY` is not set.
+The local LLM server runs on `http://localhost:11434`. The scoring module will automatically fall back to Ollama when `GROQ_API_KEY` is unset; if you want to force this path while keeping a Groq key around, comment out the `groq_analyze` call in `scoring.py` or invert the precedence locally.
 
 ## 10.8 Verification
 
-After setup, verify the installation:
+After setup, verify the installation.
 
 ### 10.8.1 Backend Health Check
 
@@ -232,3 +246,7 @@ From the project root:
 pnpm build
 # Should complete without errors
 ```
+
+### 10.8.5 Share Flow Verification
+
+With both the backend and frontend running, paste a paragraph on the home page, wait for the result page, click **Share**, copy the URL, and open it in a private window. The shared page should load without prompting (since it has no password set).

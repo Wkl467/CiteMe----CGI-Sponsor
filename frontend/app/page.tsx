@@ -7,87 +7,8 @@ import { GradedText } from "@/components/ui/graded-text";
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { Marquee } from "@/components/ui/marquee";
-import { OrbitingCircles } from "@/components/ui/orbiting-circles";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-const reviews = [
-  {
-    name: "Dr. Sarah Mitchell",
-    username: "@drsarahmitchell",
-    body: "Cite Me transformed my research workflow. The credibility scores help me quickly identify which sources need more investigation before citing them in my papers.",
-    img: "https://avatar.vercel.sh/sarah",
-  },
-  {
-    name: "Alex Rivera",
-    username: "@alexnewsdesk",
-    body: "As a journalist, fact-checking is crucial. This tool catches questionable claims I might have missed and provides clear evidence ratings for each assertion.",
-    img: "https://avatar.vercel.sh/alex",
-  },
-  {
-    name: "Emily Chen",
-    username: "@emilychen_student",
-    body: "Finally aced my essay! The detailed breakdown showing which parts of my argument were well-supported helped me strengthen my thesis significantly.",
-    img: "https://avatar.vercel.sh/emily",
-  },
-  {
-    name: "Prof. James Carter",
-    username: "@profcarter_edu",
-    body: "I recommend Cite Me to all my students. It teaches them to critically evaluate sources and understand the difference between opinion and verified fact.",
-    img: "https://avatar.vercel.sh/james",
-  },
-  {
-    name: "Maria Lopez",
-    username: "@maria_factcheck",
-    body: "The transparency is what sold me. For each claim, I can see exactly which sources support or contradict it, with clear explanations of the methodology.",
-    img: "https://avatar.vercel.sh/maria",
-  },
-  {
-    name: "David Wong",
-    username: "@davidwong_writer",
-    body: "My editor loves that I can now provide credibility scores alongside my articles. It adds an extra layer of trust and professionalism to my work.",
-    img: "https://avatar.vercel.sh/david",
-  },
-];
-
-const firstRow = reviews.slice(0, reviews.length / 2);
-const secondRow = reviews.slice(reviews.length / 2);
-
-const ReviewCard = ({
-  img,
-  name,
-  username,
-  body,
-}: {
-  img: string;
-  name: string;
-  username: string;
-  body: string;
-}) => {
-  return (
-    <figure
-      className={cn(
-        "relative h-full w-64 cursor-pointer overflow-hidden rounded-xl border p-4",
-        "border-gray-950/10 bg-gray-950/1 hover:bg-gray-950/5",
-        "dark:border-gray-50/10 dark:bg-gray-50/10 dark:hover:bg-gray-50/15"
-      )}
-    >
-      <div className="flex flex-row items-center gap-2">
-        <img className="rounded-full" width={32} height={32} alt="" src={img} />
-        <div className="flex flex-col">
-          <figcaption className="text-sm font-medium dark:text-white">
-            {name}
-          </figcaption>
-          <p className="text-xs font-medium dark:text-white/40">
-            {username}
-          </p>
-        </div>
-      </div>
-      <blockquote className="mt-2 text-sm">{body}</blockquote>
-    </figure>
-  );
-};
 
 export default function Home() {
   const router = useRouter();

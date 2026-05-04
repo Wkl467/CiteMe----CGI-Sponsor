@@ -5,131 +5,99 @@
 | Layer | Framework | Runner Command |
 |---|---|---|
 | Backend (unit tests) | **pytest** (9.0.2) | `pytest` |
-| Backend (async tests) | **pytest-asyncio** (1.3.0) | `pytest` (with async marker) |
-| Backend (API tests) | **FastAPI TestClient** | `pytest` |
-| Frontend | — | (No automated frontend tests at present) |
+| Backend (async tests) | **pytest-asyncio** (1.3.0) | `pytest` (with the `asyncio` marker / mode) |
+| Backend (API tests) | **FastAPI TestClient** (Starlette) | `pytest` |
+| Frontend | — | No automated frontend test suite at present; manual QA covers the UI |
 
 ## 9.2 Test Organisation
 
-Tests are co-located with their corresponding service modules:
+Backend tests are co-located with their corresponding service modules. Two test files cover the entire backend:
 
-```
+```text
 backend/
-├── services/
-│   ├── Information_Extraction/
-│   │   └── tests/
-│   │       ├── test_api_init.py           # API package exports
-│   │       ├── test_claim_detection.py    # ClaimDetector unit tests
-│   │       ├── test_entity_extraction.py  # EntityExtractor unit tests
-│   │       ├── test_keyword_extraction.py # KeywordExtractor unit tests
-│   │       ├── test_nlp_api.py            # NLP API integration tests
-│   │       └── test_nlp_pipeline.py       # NLPPipeline unit tests
-│   ├── Evidence_Retrieval/
-│   │   └── test_all.py                    # Retrieval + scoring + API tests
-│   └── Web_Scraper/
-│       └── test_scraper.py                # Scraper unit tests
+└── services/
+    ├── Evidence_Retrieval/
+    │   └── test_all.py        # Retrieval + scoring + main API + CLI + integration
+    └── Web_Scraper/
+        └── test_scraper.py    # Site rules + parser + anti-crawl + URL validation
 ```
+
+> The Information Extraction service does not currently ship its own unit tests; behaviour for that layer is exercised end-to-end through `TestMain` / `TestIntegration` in `Evidence_Retrieval/test_all.py`, which spins the FastAPI app with a mocked NLP pipeline. Adding dedicated tests for `claim_detection`, `entity_extraction`, `keyword_extraction`, and `nlp_api` is a natural next step for new contributors.
 
 ## 9.3 Testing Approach
 
 ### 9.3.1 Unit Testing with Mocking
 
 All tests isolate the component under test by mocking external dependencies. This is critical because:
-- NLP models are large (several GB) and slow to load
-- External APIs (Tavily, Groq) require network access and API keys
-- Web scraping depends on live websites
 
-**Mocking approach**: The tests use `pytest`'s `monkeypatch` fixture and `unittest.mock.patch` to replace:
-- NLP model objects (spaCy, Transformers, KeyBERT) with fake classes
-- External API clients (Tavily, Groq) with mock return values
-- HTTP responses with controlled test data
+- NLP models are large (several GB) and slow to load.
+- External APIs (Tavily, Groq) require network access and API keys.
+- Web scraping depends on live websites.
+
+**Mocking approach**: tests use `unittest.mock.patch` (and `pytest`'s monkeypatch where convenient) to replace:
+
+- The Tavily client (`retrieval.client`) with a `MagicMock` returning controlled JSON.
+- The Groq call (`scoring.groq_analyze`) with a function that returns a parser-friendly `VERDICT/TRUTH_SCORE/REASONING` block.
+- HTTP responses for the web scraper with controlled HTML strings.
 
 ### 9.3.2 Test Categories
 
-| Category | Description | Example Files |
+| Category | Description | Example |
 |---|---|---|
-| **Component Initialisation** | Verify models are loaded with correct parameters | `test_claim_detection.py::test_claim_detector_init_loads_pipeline` |
-| **Core Logic** | Verify algorithm correctness with controlled inputs | `test_claim_detection.py::test_is_claim_applies_opinion_penalty` |
-| **Edge Cases** | Verify boundary conditions and error handling | `test_all.py::test_check_claim_bounds_truth_score` |
-| **Integration** | Verify multi-component interactions | `test_nlp_api.py::test_analyze_text_end_to_end` |
-| **API Endpoints** | Verify HTTP endpoint behaviour | `test_all.py::TestMain::test_root_endpoint` |
+| Component initialisation | Verify dependencies are wired correctly | `test_scraper.py::TestSiteRules::test_wikipedia` |
+| Core logic | Verify algorithm correctness with controlled inputs | `test_all.py::TestRetrieval::test_retrieve_references_success` |
+| Edge cases | Verify boundary conditions and error handling | `test_all.py::TestScoring::test_check_claim_bounds_truth_score` |
+| Integration | Verify multi-component interactions | `test_all.py::TestIntegration::test_full_pipeline` |
+| API endpoints | Verify HTTP endpoint behaviour | `test_all.py::TestMain::test_root_endpoint` |
+| URL validation | Verify scraper input parsing | `test_scraper.py::TestURLValidation::test_invalid_url_raises` |
 
 ## 9.4 Test Descriptions by Module
 
-### 9.4.1 Information Extraction Tests
+### 9.4.1 Evidence Retrieval, Scoring, API, CLI, and Integration
 
-**`test_claim_detection.py`** (4 tests):
-- `test_claim_detector_init_loads_pipeline` — Verifies that the ClaimDetector initialises the BART-MNLI zero-shot classification pipeline.
-- `test_is_claim_returns_true_for_factual_sentence` — Verifies factual sentences score above threshold.
-- `test_is_claim_applies_opinion_penalty` — Verifies that opinion cues ("I think") trigger the 0.4× penalty multiplier.
-- `test_penalize_opinion_with_question_mark` — Verifies the question mark 0.6× penalty.
+`backend/services/Evidence_Retrieval/test_all.py` exposes five test classes.
 
-**`test_entity_extraction.py`** (2 tests):
-- `test_entity_extractor_init_loads_spacy_model` — Verifies `en_core_web_trf` model loading.
-- `test_extract_returns_text_label_pairs` — Verifies entity extraction returns `(text, label)` tuples.
+**`TestRetrieval`** — exercises `retrieval.retrieve_references` against a mocked Tavily client.
 
-**`test_keyword_extraction.py`** (2 tests):
-- `test_keyword_extractor_init_loads_keybert` — Verifies KeyBERT model instantiation.
-- `test_extract_keywords_returns_keyword_strings` — Verifies keyword strings are returned without scores.
+- `test_retrieve_references_success` — happy path with a mocked search response.
+- `test_retrieve_references_error_handling` — Tavily raising propagates as a `tavily_error` reference rather than an exception.
+- `test_retrieve_references_truncates_long_content` — long snippets are truncated at the last `.` past the 300-char mark, capped at 600 chars.
+- `test_retrieve_references_multiple_claims` — many claims produce one entry per claim in the output dict.
 
-**`test_nlp_pipeline.py`** (2 tests):
-- `test_nlp_pipeline_initialization` — Verifies all dependencies are wired correctly.
-- `test_process_text_returns_structured_claims` — Verifies the aggregated output structure.
+**`TestScoring`** — exercises `scoring.check_claim` against a mocked Groq call.
 
-**`test_nlp_api.py`** (multiple tests):
-- Clause splitting tests (no conjunction, with conjunction, short parts merging)
-- Singleton pattern initialisation test
-- Input validation tests (None, empty, whitespace)
-- End-to-end text analysis tests
+- `test_check_claim_with_evidence` — full happy path through the LLM and post-processing.
+- `test_check_claim_no_evidence` — empty references short-circuit with verdict `"No Evidence"`.
+- `test_check_claim_false_verdict` — parses a `False` LLM verdict.
+- `test_check_claim_uncertain_verdict` — parses an `Uncertain` LLM verdict.
+- `test_check_claim_bounds_truth_score` — final score is clamped to `[0.0, 1.0]` even if the LLM returns out-of-range values.
+- `test_check_claim_llm_error_handling` — LLM raising returns a `verdict="Error"` record instead of crashing the request.
+- `test_check_claim_limits_evidence_count` — at most five evidence items reach the LLM prompt.
 
-**`test_api_init.py`** (2 tests):
-- `test_api_all_exports_expected_symbols` — Verifies `__all__` exports.
-- `test_api_exported_symbols_are_callable` — Verifies exported functions are callable.
+**`TestMain`** — uses FastAPI's `TestClient` to hit the live API surface with mocked services.
 
-### 9.4.2 Evidence Retrieval & Scoring Tests
+- `test_root_endpoint` — `GET /` returns the status payload.
+- `test_retrieve_references_endpoint` — `POST /retrieve-references` orchestrates retrieval and scoring with both mocked.
+- `test_retrieve_references_multiple_claims` — multi-claim payload preserves order.
 
-**`test_all.py`** includes four test classes:
+**`TestCLI`** — exercises `Evidence_Retrieval/cli.py`.
 
-**`TestRetrieval`** (4 tests):
-- Successful retrieval with mocked Tavily API
-- Error handling when API fails
-- Long content truncation behaviour
-- Multiple claims retrieval
+- `test_run_once_displays_results` — successful CLI run prints scored output.
+- `test_run_once_handles_no_references` — an empty retrieval result does not raise.
 
-**`TestScoring`** (6 tests):
-- Claim checking with valid evidence
-- No-evidence handling
-- False verdict processing
-- Uncertain verdict processing
-- Truth score bounds enforcement (clamped to [0.0, 1.0])
-- LLM error handling
-- Evidence count limiting (max 5)
+**`TestIntegration`** — `test_full_pipeline` mocks Tavily and Groq simultaneously and asserts a complete request returns scored references.
 
-**`TestMain`** (3 tests):
-- Root endpoint status check
-- `/retrieve-references` endpoint with mocked pipeline
-- Multiple claims endpoint processing
+### 9.4.2 Web Scraper
 
-**`TestCLI`** (1 test):
-- CLI `run_once()` display verification
+`backend/services/Web_Scraper/test_scraper.py` exposes four test classes.
 
-### 9.4.3 Web Scraper Tests
+**`TestSiteRules`** (9 tests) — domain-to-rule matching for Wikipedia, BBC (and `bbc.co.uk` subdomain), CNN, Guardian, Medium, Stack Overflow, GitHub, ArXiv-style URLs, plus an unknown-domain fallback case and a no-scheme URL handling case.
 
-**`test_scraper.py`** includes three test classes:
+**`TestParser`** (4 tests) — fallback-rule article extraction, empty-HTML handling, navigation/footer removal, and Wikipedia-specific selector extraction.
 
-**`TestSiteRules`** (9 tests):
-- Domain-to-rule matching for Wikipedia, BBC, CNN, Guardian, Medium, Stack Overflow, GitHub, ArXiv
-- Unknown domain fallback behaviour
+**`TestAntiCrawl`** (3 tests) — the User-Agent pool returns non-empty strings, default headers contain the essential keys, and a custom UA can be injected.
 
-**`TestParser`** (4+ tests):
-- Fallback rule article extraction
-- Empty HTML handling
-- Navigation/footer removal
-- Wikipedia-specific rule extraction
-
-**`TestAntiCrawl`** (header/user-agent tests):
-- User-Agent pool selection
-- Header construction
+**`TestURLValidation`** (4 tests) — well-formed URLs are accepted, scheme-less URLs are upgraded to HTTPS, malformed URLs raise `ValueError`, and surrounding whitespace is stripped before validation.
 
 ## 9.5 Running Tests
 
@@ -144,13 +112,10 @@ pytest -v
 ### 9.5.2 Specific Test Modules
 
 ```bash
-# Information Extraction tests
-pytest services/Information_Extraction/tests/ -v
-
-# Evidence Retrieval tests
+# Evidence Retrieval, scoring, API, CLI, and integration
 pytest services/Evidence_Retrieval/test_all.py -v
 
-# Web Scraper tests
+# Web Scraper
 pytest services/Web_Scraper/test_scraper.py -v
 ```
 
@@ -163,29 +128,41 @@ pytest --cov=services --cov-report=term-missing -v
 
 ## 9.6 Mocking Example
 
-Below is a representative example of the mocking strategy used across the test suite:
+A representative example of the mocking pattern used in `test_all.py`:
 
 ```python
-# Example: Testing ClaimDetector with a fake Transformers pipeline
-def test_is_claim_returns_true_for_factual_sentence(monkeypatch):
-    def fake_pipeline(task, model):
-        def fake_classifier(sentence, candidate_labels):
-            return {
-                "labels": ["factual claim", "opinion/comment"],
-                "scores": [0.88, 0.12],
-            }
-        return fake_classifier
+@patch("services.Evidence_Retrieval.scoring.groq_analyze")
+def test_check_claim_with_evidence(mock_groq):
+    mock_groq.return_value = (
+        "VERDICT: True\n"
+        "TRUTH_SCORE: 0.92\n"
+        "REASONING: Multiple high-quality sources agree."
+    )
+    references = [
+        {"title": "Reuters", "url": "https://reuters.com/x", "snippet": "...",
+         "weight": 0.95, "domain_score": 0.95, "semantic_score": 0.9},
+    ]
+    result = check_claim("The Earth orbits the Sun.", references)
 
-    monkeypatch.setattr(claim_module, "pipeline", fake_pipeline)
-    detector = claim_module.ClaimDetector()
-
-    is_claim, score = detector.is_claim("The Earth revolves around the Sun.")
-
-    assert is_claim is True
-    assert score == 0.88
+    assert result["verdict"] == "True"
+    assert 0.0 <= result["truth_score"] <= 1.0
 ```
 
 This approach ensures tests are:
-- **Fast** — No model loading required
-- **Deterministic** — No dependency on external services or network
-- **Isolated** — Each test controls its own inputs and expected outputs
+
+- **Fast** — no model loading or network access required.
+- **Deterministic** — no dependency on external services or live web pages.
+- **Isolated** — each test controls its own inputs and expected outputs.
+
+## 9.7 Manual QA for the Frontend and Share Flow
+
+Until automated frontend tests exist, the following scenarios should be exercised manually before merging changes that touch the frontend or share API.
+
+1. Submit free-form text on the home page and confirm a results page renders with claim highlights.
+2. Submit a URL through the home page (or `POST /crawler` directly) and verify the extracted text feeds the same results page.
+3. Click **Share** on a results page, copy the URL, and open it in a private/incognito window — the result should render as the visitor.
+4. Enable password protection on a shared result, then verify that:
+   - The owner sees the result without prompting (matched by `owner_uid`).
+   - A visitor without the password is prompted.
+   - The wrong password returns 401 and the right password returns 200.
+5. Disable password protection and confirm the share becomes publicly viewable.

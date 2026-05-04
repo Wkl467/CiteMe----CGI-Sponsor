@@ -1,104 +1,87 @@
-# 7. External Dependencies and Technologies
+# 7. Data, Frameworks, and External Dependencies
 
-## 7.1 Backend Dependencies
+## 7.1 Backend Frameworks and Infrastructure
 
-### 7.1.1 Core Frameworks
+These libraries form the server and runtime foundation.
 
-| Library | Version | Purpose | Documentation |
-|---|---|---|---|
-| FastAPI | 0.124.2 | High-performance async web framework for REST API | [fastapi.tiangolo.com](https://fastapi.tiangolo.com/) |
-| Uvicorn | 0.38.0 | ASGI server for running FastAPI | [www.uvicorn.org](https://www.uvicorn.org/) |
-| Pydantic | 2.12.5 | Data validation and serialisation for request/response models | [docs.pydantic.dev](https://docs.pydantic.dev/) |
-| Starlette | 0.50.0 | HTTP toolkit underlying FastAPI (CORS, routing) | [www.starlette.io](https://www.starlette.io/) |
-
-### 7.1.2 NLP and Machine Learning
-
-| Library | Version | Purpose | Documentation |
-|---|---|---|---|
-| spaCy | 3.8.11 | Sentence segmentation, named entity recognition | [spacy.io](https://spacy.io/) |
-| en_core_web_trf | 3.8.0 | spaCy transformer model for English NER | [spacy.io/models](https://spacy.io/models/en#en_core_web_trf) |
-| Transformers | 4.57.3 | Hugging Face library for BART-MNLI zero-shot classification | [huggingface.co/docs/transformers](https://huggingface.co/docs/transformers/) |
-| PyTorch | 2.9.1 | Deep learning framework (backend for Transformers) | [pytorch.org](https://pytorch.org/) |
-| sentence-transformers | 5.1.2 | Sentence embedding model (`all-MiniLM-L6-v2`) for semantic similarity | [www.sbert.net](https://www.sbert.net/) |
-| KeyBERT | 0.9.0 | BERT-based keyword extraction | [maartengr.github.io/KeyBERT](https://maartengr.github.io/KeyBERT/) |
-| scikit-learn | 1.8.0 | Machine learning utilities (used by KeyBERT) | [scikit-learn.org](https://scikit-learn.org/) |
-| NumPy | 2.3.5 | Numerical computation for cosine similarity | [numpy.org](https://numpy.org/) |
-
-### 7.1.3 Web Scraping
-
-| Library | Version | Purpose | Documentation |
-|---|---|---|---|
-| Requests | 2.32.5 | HTTP client for web page fetching | [docs.python-requests.org](https://docs.python-requests.org/) |
-| BeautifulSoup4 | 4.13.4 | HTML parsing with CSS selectors | [www.crummy.com/software/BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/) |
-| lxml | 5.4.0 | HTML/XML parser with XPath support | [lxml.de](https://lxml.de/) |
-
-### 7.1.4 External API Clients
-
-| Library | Version | Purpose | Documentation |
-|---|---|---|---|
-| Tavily | 1.1.0 | Search API client for evidence retrieval | [tavily.com](https://tavily.com/) |
-| Groq | 0.37.1 | Cloud LLM inference client (LLaMA 3.3 70B) | [console.groq.com](https://console.groq.com/) |
-
-### 7.1.5 Utilities
-
-| Library | Version | Purpose |
+| Library | Version | Role |
 |---|---|---|
-| python-dotenv | 1.2.1 | Load environment variables from `.env` files |
-| aiohttp | 3.13.2 | Async HTTP (dependency of Tavily) |
-| Pandas | 2.3.3 | Data manipulation (optional, used in data processing) |
+| FastAPI | 0.124.2 | Primary REST API framework — routing, validation, dependency injection. |
+| Uvicorn | 0.38.0 | ASGI server running the FastAPI application. |
+| Starlette | 0.50.0 | HTTP toolkit underlying FastAPI (CORS, routing). |
+| Pydantic | 2.12.5 | Request/response schema validation (`RetrievalRequest`, `ReferenceModel`, etc.). |
+| python-dotenv | 1.2.1 | Loads API keys and configuration from a `.env` file at startup. |
+| anyio / asyncio | 4.12.0 | Async runtime; `asyncio.to_thread` is used to push blocking work off the FastAPI event loop. |
+| pytest + pytest-asyncio | 9.0.2 / 1.3.0 | Unit and integration testing, including async route tests. |
 
-## 7.2 Frontend Dependencies
+## 7.2 Machine Learning Libraries and Pre-trained Models
 
-### 7.2.1 Core Framework
+The following libraries are loaded at server startup via the NLP API singleton and constitute the most memory-intensive dependencies (a minimum of 8 GB RAM is recommended).
 
-| Library | Version | Purpose | Documentation |
-|---|---|---|---|
-| Next.js | 16.0.7 | React framework with App Router | [nextjs.org](https://nextjs.org/) |
-| React | 19.2.0 | UI component library | [react.dev](https://react.dev/) |
-| TypeScript | 5.9.3 | Type-safe language | [www.typescriptlang.org](https://www.typescriptlang.org/) |
+| Library / Model | Version | Role |
+|---|---|---|
+| PyTorch | 2.9.1 | Deep learning framework underlying all transformer model inference. |
+| Transformers (Hugging Face) | 4.57.3 | Loads and runs `facebook/bart-large-mnli` for zero-shot claim classification. |
+| spaCy + `en_core_web_trf` | 3.8.11 / 3.8.0 | Sentence segmentation and named entity recognition. |
+| KeyBERT | 0.9.0 | BERT-based keyword extraction for enriching search queries. |
+| sentence-transformers | 5.1.2 | Generates embeddings via `all-MiniLM-L6-v2` for semantic similarity scoring. |
+| scikit-learn / numpy / scipy | 1.8.0 / 2.3.5 / 1.16.3 | Cosine similarity and numerical operations used across ML components. |
+| Hugging Face Hub | 0.36.0 | Downloads and caches pre-trained model weights. |
 
-### 7.2.2 Styling
+## 7.3 External Services and Web Scraping Libraries
 
-| Library | Version | Purpose | Documentation |
-|---|---|---|---|
-| Tailwind CSS | 4.1.17 | Utility-first CSS framework | [tailwindcss.com](https://tailwindcss.com/) |
-| tailwind-merge | 3.4.0 | Intelligent Tailwind class merging | [github.com/dcastil/tailwind-merge](https://github.com/dcastil/tailwind-merge) |
-| clsx | 2.1.1 | Conditional className construction | [github.com/lukeed/clsx](https://github.com/lukeed/clsx) |
-| class-variance-authority | 0.7.1 | Component variant management | [cva.style](https://cva.style/) |
-| tw-animate-css | 1.4.0 | Tailwind CSS animation utilities | — |
+Tavily and Groq are proprietary external services that require API keys. All other libraries listed here are open-source and installed locally via pip.
 
-### 7.2.3 UI Components
+| Library / Service | Version | Role |
+|---|---|---|
+| Tavily API (`tavily`) | 1.1.0 | Proprietary web search service; retrieves evidence snippets and URLs per claim. Required. Docs: https://docs.tavily.com |
+| Groq API (`groq`) | 0.37.1 | Proprietary cloud LLM inference for verdict generation (`llama-3.3-70b-versatile`). Falls back to local Ollama (`llama3.1:8b`) if absent. Docs: https://console.groq.com/docs |
+| HTTPX | 0.28.1 | Async HTTP client (transitive dependency of several SDKs). |
+| Requests | 2.32.5 | Synchronous HTTP client used by the web scraper and the Ollama fallback. |
+| BeautifulSoup4 + lxml | 4.13.4 / 5.4.0 | HTML parsing and structured content extraction in the scraper. |
+| aiohttp | 3.13.2 | Async HTTP support (transitive). |
 
-| Library | Version | Purpose | Documentation |
-|---|---|---|---|
-| @radix-ui/react-navigation-menu | 1.2.14 | Accessible navigation menu primitives | [www.radix-ui.com](https://www.radix-ui.com/) |
-| @iconify/react | 6.0.2 | Universal icon framework | [iconify.design](https://iconify.design/) |
-| lucide-react | 0.553.0 | Icon set | [lucide.dev](https://lucide.dev/) |
-| Motion (Framer Motion) | 12.23.25 | Animation library | [motion.dev](https://motion.dev/) |
-| cobe | 0.6.5 | WebGL globe component | [cobe.vercel.app](https://cobe.vercel.app/) |
-| next-themes | 0.4.6 | Theme management (dark/light mode) | — |
+## 7.4 Frontend Frameworks and Libraries
 
-## 7.3 External Services
+| Library | Version | Role |
+|---|---|---|
+| Next.js | 16.x | React framework with the App Router. |
+| React | 19.x | UI component library. |
+| TypeScript | 5.x | Static typing for the frontend codebase. |
+| Tailwind CSS | 4.x | Utility-first styling. |
+| `@radix-ui/react-navigation-menu` | 1.2.x | Accessible navigation primitives. |
+| `@iconify/react` | 6.x | Universal icon framework. |
+| `lucide-react` | 0.5x | Icon set used throughout the UI. |
+| Motion (Framer Motion) | 12.x | Animation library. |
+| `cobe` | 0.6.x | WebGL globe component used in the marketing sections. |
+| `next-themes` | 0.4.x | Light/dark theme management. |
+| `tailwind-merge` / `clsx` / `class-variance-authority` | 3.x / 2.x / 0.7.x | Tailwind class composition utilities. |
+| `@supabase/supabase-js` | 2.x | Supabase client used in the share API routes. |
+| VitePress | 2.x (alpha) | Documentation site generator (workspace root). |
 
-| Service | Purpose | Authentication | Required |
-|---|---|---|---|
-| **Tavily Search API** | Web search for evidence retrieval | `TAVILY_API_KEY` environment variable | **Yes** (core functionality) |
-| **Groq Cloud API** | LLM inference for claim scoring | `GROQ_API_KEY` environment variable | **Yes** (primary) or use Ollama |
-| **Ollama** (local) | Local LLM inference (fallback) | None (localhost:11434) | Optional (alternative to Groq) |
+## 7.5 Persistent Data Store
 
-## 7.4 Environment Variables
+| Service | Role |
+|---|---|
+| Supabase (Postgres) | Hosts the `results_sharing` table that backs the link-sharing feature. The frontend connects via `@supabase/supabase-js` using the service role key. |
+
+The `results_sharing` table schema is defined in [§10.4](./10-installation.md#104-database-setup) and conceptually models a single shared analysis: it stores a UUID primary key, a `share_code` (the dynamic route segment), the JSON result blob, the original input text, the owner UID, and an optional SHA-256 password hash.
+
+## 7.6 Environment Variables
 
 | Variable | Description | Required | Default |
 |---|---|---|---|
-| `TAVILY_API_KEY` | API key for Tavily search service | Yes | `""` (empty) |
-| `GROQ_API_KEY` | API key for Groq LLM service | Yes (if not using Ollama) | None |
-| `NEXT_PUBLIC_API_BASE_URL` | Backend API URL for the frontend | No | `http://localhost:8000` |
+| `TAVILY_API_KEY` | API key for Tavily search service. | Yes | — |
+| `GROQ_API_KEY` | API key for Groq LLM service. | Yes (or Ollama) | — |
+| `NEXT_PUBLIC_API_BASE_URL` | Backend API URL for the frontend. | No | `http://localhost:8000` |
+| `SUPABASE_URL` | URL of the Supabase project. | Yes | — |
+| `SUPABASE_SECRET_KEY` | Supabase service role key used by the share API routes. | Yes | — |
 
-These should be stored in a `.env` file at the project root directory. The backend loads environment variables using `python-dotenv`.
+Backend variables should be stored in a `.env` file at the project root, loaded by `python-dotenv`. Frontend variables intended to reach the browser must be prefixed with `NEXT_PUBLIC_`; secret values such as `SUPABASE_SECRET_KEY` are read only inside Next.js server-side route handlers.
 
-## 7.5 System Requirements
+## 7.7 System Requirements
 
-### 7.5.1 Minimum Hardware Requirements
+### 7.7.1 Minimum Hardware Requirements
 
 | Resource | Minimum | Recommended |
 |---|---|---|
@@ -107,7 +90,7 @@ These should be stored in a `.env` file at the project root directory. The backe
 | CPU | Multi-core x86_64 | Modern multi-core (4+ cores) |
 | GPU | Not required (CPU inference) | NVIDIA GPU with CUDA support |
 
-### 7.5.2 Software Requirements
+### 7.7.2 Software Requirements
 
 | Software | Version |
 |---|---|
