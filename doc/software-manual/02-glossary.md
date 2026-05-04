@@ -1,32 +1,49 @@
-# 2. Glossary of Terms
+# 2. Terminology
 
-This section defines project-specific terminology and jargon used throughout the software manual and in the codebase.
+The following terms are used throughout the codebase and this manual. Familiarity with these definitions is recommended before reading subsequent sections.
 
-| Term | Definition |
-|---|---|
-| **Claim** | A factual assertion within a body of text that can be objectively verified as true or false. Distinguished from opinions, questions, and subjective statements. |
-| **Claim Detection** | The NLP process that classifies a sentence (or clause) as either a *factual claim* or a *non-claim* (opinion/comment) using zero-shot classification. |
-| **Clause Splitting** | A heuristic preprocessing step that splits compound sentences at conjunctions ("and", "but") into independent clauses for finer-grained claim analysis. |
-| **Truth Score** | A floating-point value in the range [0.0, 1.0] representing the assessed truthfulness of a claim. Values near 1.0 indicate high confidence that the claim is true; values near 0.0 indicate it is false. |
-| **Verdict** | A categorical label assigned by the LLM to a claim: `True`, `False`, or `Uncertain`. |
-| **Evidence** | A text snippet retrieved from the web that is relevant to a given claim and used as input for credibility scoring. |
-| **Domain Score** | A weight in [0.0, 1.0] reflecting the editorial credibility of a source's domain (e.g., `.gov` and `.edu` domains score higher than blog platforms). |
-| **Semantic Score** | A cosine similarity value in [0.0, 1.0] measuring how semantically related an evidence snippet is to the original claim, computed using sentence embeddings. |
-| **Evidence Weight** | A composite score combining domain score (60%) and semantic score (40%) that ranks the overall quality and relevance of a piece of evidence. |
-| **Source Diversity** | The enforcement of a maximum number of references per domain to prevent over-reliance on a single source during evidence retrieval. |
-| **Quality Factor** | A post-processing multiplier derived from the average evidence weight that adjusts the LLM truth score to reflect the underlying evidence quality. |
-| **Reliability Multiplier** | A multiplier based on the number of unique high-quality sources that agreed on the verdict, used in the final truth score calculation. |
-| **SiteRule** | A data structure containing CSS selectors and optional XPath expressions that define how to extract structured content (title, body, author, date) from a specific website. |
-| **Fallback Rule** | A generic extraction rule applied when no site-specific SiteRule matches the target URL. |
-| **Anti-Crawl** | The set of countermeasures (rotating User-Agents, random delays, retry logic) used to prevent the web scraper from being blocked by target websites. |
-| **Grading System** | The frontend's letter-grade mapping that converts a numeric credibility score (0–100) into a letter grade (A–F) with corresponding colour coding. |
-| **NLP Pipeline** | The singleton object that orchestrates sentence segmentation (spaCy), claim detection (BART-MNLI), entity extraction (spaCy NER), and keyword extraction (KeyBERT). |
-| **Tavily** | A third-party search API used for evidence retrieval. It provides web search results with content snippets. |
-| **Groq** | A cloud inference provider used to run the LLaMA 3.3 70B model for LLM-based claim analysis. |
-| **Ollama** | A local LLM inference server that can serve models such as LLaMA 3.1 8B for offline claim analysis. |
-| **spaCy** | An open-source NLP library used for sentence segmentation and named entity recognition. The project uses the `en_core_web_trf` transformer-based model. |
-| **KeyBERT** | A keyword extraction library that uses BERT-based embeddings to identify the most relevant keywords in a sentence. |
-| **Zero-Shot Classification** | A classification paradigm where the model can classify text into categories it has not been explicitly trained on, using natural language descriptions of the categories. The project uses the `facebook/bart-large-mnli` model for this purpose. |
-| **FastAPI** | A modern, high-performance Python web framework used to build the backend REST API. |
-| **Next.js** | A React-based framework for building server-rendered and statically exported web applications. Used for the frontend. |
-| **RID (Result ID)** | A unique identifier generated on the frontend (timestamp + random string) to track and cache analysis results per session. |
+**Claim** — A sentence or clause identified as a verifiable factual statement, as opposed to an opinion or subjective remark. Claim detection is handled by a zero-shot classification model.
+
+**Non-claim** — A segment of the input that is classified as opinion, commentary, or otherwise unverifiable. These segments are passed through the pipeline without scoring.
+
+**Truth Score** — A numerical value between 0.0 and 1.0 produced by the scoring module, representing the assessed credibility of a claim. Displayed in the frontend as a 0–100% figure.
+
+**Verdict** — The categorical output of the scoring module for each claim: one of `True`, `False`, or `Uncertain`.
+
+**Grade** — A letter grade (A through F) derived from the truth score. Thresholds: A (90–100), B (80–89), C (70–79), D (60–69), F (0–59).
+
+**Evidence / Reference** — A web-sourced snippet and its associated URL retrieved to support or contradict a given claim.
+
+**Domain Score** — A credibility rating assigned to a source based on the reputation of its domain. Domains are placed in predefined authority tiers (e.g. academic journals score higher than unknown blogs).
+
+**Semantic Score** — A relevance metric (0–1) measuring how closely a piece of retrieved evidence relates to a given claim, computed using cosine similarity between sentence embeddings.
+
+**Weight** — A combined quality score assigned to each piece of evidence, calculated as a 60/40 blend of domain score and semantic score respectively.
+
+**Quality Factor** — A post-processing multiplier applied to the LLM truth score, derived from the average evidence weight across the retained references for a claim.
+
+**Reliability Multiplier** — A second post-processing multiplier derived from the count of unique high-quality sources (domain score ≥ 0.85) supporting a claim.
+
+**Zero-Shot Classification** — A machine learning technique in which a model classifies text into categories without having been trained on labelled examples of those categories. CiteMe uses `facebook/bart-large-mnli` for this purpose to distinguish factual claims from opinions.
+
+**Sentence Embeddings** — Dense vector representations of text produced by the `sentence-transformers/all-MiniLM-L6-v2` model, used for computing semantic similarity between claims and evidence.
+
+**Cosine Similarity** — A vector similarity metric (0–1) used to measure the relevance between the embedding of a claim and the embedding of a retrieved evidence snippet.
+
+**Clause Splitting** — A heuristic preprocessing step that splits compound sentences at conjunctions (`and`, `but`) into independent clauses for finer-grained claim analysis. Clauses shorter than five words are merged with neighbouring fragments to avoid over-fragmentation.
+
+**SiteRule** — A dataclass that bundles CSS selectors, optional XPath expressions, and removal rules describing how to extract structured content (title, body, author, date) from a specific website.
+
+**Fallback Rule** — A generic `SiteRule` used by the web scraper when no domain-specific rule matches the target URL.
+
+**Anti-Crawl** — The set of countermeasures (rotating User-Agents, randomised delays, retry with backoff, optional proxy support) used by the scraper to mitigate being blocked by target websites.
+
+**CORS** — Cross-Origin Resource Sharing. A browser security policy; the backend enables CORS middleware to allow the frontend to communicate with the API across different origins.
+
+**Share Code** — A unique identifier generated when a user shares their analysis results. Used as the URL path for the shared result page (`/share/[share_code]`) and as a unique key in the `results_sharing` table.
+
+**Owner UID** — A randomly generated identifier persisted in the browser's `localStorage` to associate a result with the user who created it. Used to authorise privacy-setting changes on a shared result.
+
+**RID (Result ID)** — A unique identifier generated client-side (timestamp + random component) used both as the dynamic route segment (`/result/[rid]`) and as the share code when the result is persisted to Supabase.
+
+**NLP Pipeline** — The singleton object that orchestrates sentence segmentation (spaCy), claim detection (BART-MNLI), entity extraction (spaCy NER), and keyword extraction (KeyBERT). Loaded once at backend startup and reused across requests.

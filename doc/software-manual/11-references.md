@@ -9,18 +9,19 @@
 | React | [react.dev](https://react.dev/) |
 | Tailwind CSS | [tailwindcss.com/docs](https://tailwindcss.com/docs) |
 | Uvicorn | [uvicorn.org](https://www.uvicorn.org/) |
+| Pydantic | [docs.pydantic.dev](https://docs.pydantic.dev/) |
 
 ## 11.2 NLP and Machine Learning
 
 | Library | Documentation |
 |---|---|
 | spaCy | [spacy.io](https://spacy.io/) |
-| spaCy `en_core_web_trf` Model | [spacy.io/models/en#en_core_web_trf](https://spacy.io/models/en#en_core_web_trf) |
+| spaCy `en_core_web_trf` model | [spacy.io/models/en#en_core_web_trf](https://spacy.io/models/en#en_core_web_trf) |
 | Hugging Face Transformers | [huggingface.co/docs/transformers](https://huggingface.co/docs/transformers/) |
-| `facebook/bart-large-mnli` Model | [huggingface.co/facebook/bart-large-mnli](https://huggingface.co/facebook/bart-large-mnli) |
+| `facebook/bart-large-mnli` model | [huggingface.co/facebook/bart-large-mnli](https://huggingface.co/facebook/bart-large-mnli) |
 | KeyBERT | [maartengr.github.io/KeyBERT](https://maartengr.github.io/KeyBERT/) |
 | sentence-transformers | [sbert.net](https://www.sbert.net/) |
-| `all-MiniLM-L6-v2` Model | [huggingface.co/sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) |
+| `all-MiniLM-L6-v2` model | [huggingface.co/sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) |
 
 ## 11.3 Web Scraping
 
@@ -28,15 +29,18 @@
 |---|---|
 | BeautifulSoup4 | [beautiful-soup-4.readthedocs.io](https://beautiful-soup-4.readthedocs.io/) |
 | lxml | [lxml.de](https://lxml.de/) |
-| httpx | [python-httpx.org](https://www.python-httpx.org/) |
+| Requests | [docs.python-requests.org](https://docs.python-requests.org/) |
+| HTTPX | [python-httpx.org](https://www.python-httpx.org/) |
 
-## 11.4 External APIs
+## 11.4 External APIs and Services
 
 | Service | Documentation |
 |---|---|
 | Tavily Search API | [docs.tavily.com](https://docs.tavily.com/) |
 | Groq API | [console.groq.com/docs](https://console.groq.com/docs/) |
 | Ollama | [ollama.com](https://ollama.com/) |
+| Supabase | [supabase.com/docs](https://supabase.com/docs) |
+| `@supabase/supabase-js` | [supabase.com/docs/reference/javascript](https://supabase.com/docs/reference/javascript) |
 
 ## 11.5 Frontend Libraries
 
@@ -44,6 +48,7 @@
 |---|---|
 | Radix UI Navigation Menu | [radix-ui.com/primitives/docs/components/navigation-menu](https://www.radix-ui.com/primitives/docs/components/navigation-menu) |
 | Iconify | [iconify.design](https://iconify.design/) |
+| Lucide | [lucide.dev](https://lucide.dev/) |
 | Motion (Framer Motion) | [motion.dev](https://motion.dev/) |
 | Tailwind Merge | [github.com/dcastil/tailwind-merge](https://github.com/dcastil/tailwind-merge) |
 | clsx | [github.com/lukeed/clsx](https://github.com/lukeed/clsx) |
@@ -62,17 +67,20 @@
 |---|---|
 | Docker | [docs.docker.com](https://docs.docker.com/) |
 | HuggingFace Spaces (Docker) | [huggingface.co/docs/hub/spaces-sdks-docker](https://huggingface.co/docs/hub/spaces-sdks-docker) |
+| Vercel (Next.js hosting) | [vercel.com/docs](https://vercel.com/docs) |
+| VitePress | [vitepress.dev](https://vitepress.dev/) |
 
 ## 11.8 Project-Internal Documentation
 
 | Document | Path | Description |
 |---|---|---|
 | Project README | `README.md` | High-level overview, tech stack, and quick start |
-| Backend README | `backend/README.md` | Backend architecture and API reference |
-| Information Extraction README | `backend/services/Information_Extraction/README.md` | NLP pipeline module documentation |
-| NLP API Tutorial | `backend/services/Information_Extraction/api/tutorial.md` | Hands-on tutorial for using the NLP API |
+| Backend overview | `backend/` (module docstrings) | Backend architecture and API reference |
+| Information Extraction module | `backend/services/Information_Extraction/` | NLP pipeline source and tests |
+| Evidence Retrieval module | `backend/services/Evidence_Retrieval/` | Retrieval, scoring, and CLI source |
+| Web Scraper module | `backend/services/Web_Scraper/` | Scraper, parser, anti-crawl, site rules |
 | Contribution Guide | `CONTRIBUTE.md` | Git workflow, branch naming, and commit conventions |
-| Frontend README | `frontend/README.md` | Frontend setup and development instructions |
+| User Manual | `doc/user-manual/` | End-user-facing documentation |
 
 ## 11.9 Academic and Background References
 
