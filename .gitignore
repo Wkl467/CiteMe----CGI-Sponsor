@@ -21,6 +21,10 @@ yarn-error.log*
 dist/
 build/
 
+# VitePress build cache and output
+doc/.vitepress/cache/
+frontend/public/docs/
+
 # IDE
 .vscode/
 .idea/
@@ -47,3 +51,6 @@ htmlcov/
 
 
 .vercel
+
+doc/.vitepress/dist
+doc/.vitepress/cache

@@ -20,6 +20,9 @@
 # production
 /build
 
+# VitePress generated docs (built into public/docs at build time)
+/public/docs
+
 # misc
 .DS_Store
 *.pem
