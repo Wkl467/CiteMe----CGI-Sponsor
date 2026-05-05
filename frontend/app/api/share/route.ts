@@ -1,6 +1,10 @@
+// POST /api/share
+// Creates or updates a shared result record in Supabase.
+// Called after analysis completes to persist results under a unique share_code.
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+// Service role key bypasses Row Level Security — safe here since this runs server-side only
 const supabase = createClient(
   process.env.SUPABASE_URL!,
   process.env.SUPABASE_SECRET_KEY!
@@ -19,6 +23,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Upsert so re-analysing the same rid updates the record rather than erroring
     const { data, error } = await supabase
       .from("results_sharing")
       .upsert(
@@ -30,7 +35,7 @@ export async function POST(req: NextRequest) {
             owner_uid,
           },
         ],
-        { onConflict: "share_code" }
+        { onConflict: "share_code" } // share_code is the unique key
       )
       .select()
       .maybeSingle();

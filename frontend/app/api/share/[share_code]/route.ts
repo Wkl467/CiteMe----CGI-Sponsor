@@ -1,3 +1,7 @@
+// GET /api/share/[share_code]
+// Retrieves a shared result row by its code.
+// The response includes a requiresPassword flag so the client can gate access
+// without exposing the hash itself.
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -10,6 +14,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ share_code: string }> }
 ) {
+  // params is a Promise in Next.js App Router dynamic segments
   const { share_code } = await params;
 
   if (!share_code) {
@@ -37,6 +42,7 @@ export async function GET(
 
     return NextResponse.json({
       data,
+      // Derived boolean so the client never receives the raw hash
       requiresPassword: !!data.password_hash,
     });
   } catch (err: unknown) {

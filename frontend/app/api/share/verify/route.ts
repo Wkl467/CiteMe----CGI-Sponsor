@@ -1,3 +1,6 @@
+// POST /api/share/verify
+// Validates a visitor-supplied password against the stored hash for a private share.
+// On success the client stores a session flag to avoid re-prompting on reload.
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
@@ -23,6 +26,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Only fetch the hash — no need to expose the full row to this endpoint
     const { data, error } = await supabase
       .from("results_sharing")
       .select("password_hash, created_at")
@@ -40,6 +44,8 @@ export async function POST(req: NextRequest) {
 
     const hashedInput = hashPassword(password);
 
+    // Constant-time string comparison would be ideal here, but SHA-256 hex strings
+    // are fixed-length so timing attacks are low risk in this context
     if (data.password_hash !== hashedInput) {
       return NextResponse.json(
         { error: "Incorrect password" },

@@ -1,3 +1,7 @@
+// ResultClient.tsx
+// Client component for the /result/[rid] page.
+// Handles three data paths: session cache → Supabase shared row → live API call.
+// Also manages share privacy controls (password protect / make public) for the owner.
 "use client";
 
 import * as React from "react";
@@ -57,6 +61,7 @@ interface ResultClientProps {
   rid: string;
 }
 
+// Round all scores to integers so the UI never shows decimals like 73.2%
 function normalizeResultData(resultData: ResultData): ResultData {
   return {
     ...resultData,
@@ -119,7 +124,8 @@ function convertApiResponseToResultData(
         : "No evidence available",
   }));
 
-  // Create segments by matching claims in original text
+  // Walk the original text and split it into plain and assertion segments so
+  // the UI can colour-code only the spans that contain verified claims
   const segments: SentenceSegment[] = [];
   let currentIndex = 0;
 
@@ -160,7 +166,9 @@ function convertApiResponseToResultData(
   };
 }
 
-// Generate or retrieve a persistent owner UID for sharing purposes (session based)
+// Stable per-browser identity stored in localStorage.
+// Used to determine whether the current visitor is the one who created the share,
+// without requiring an auth account.
 function getOwnerUid() {
   const existing = localStorage.getItem("owner_uid");
   if (existing) return existing;
@@ -235,6 +243,8 @@ export default function ResultClient({ rid }: ResultClientProps) {
           setIsOwner(storedOwnerUid === owner_uid);
           setIsPrivate(requiresPassword);
 
+          // Gate access: show password prompt unless the visitor is the owner
+          // or has already unlocked this share in the current session
           if (requiresPassword && storedOwnerUid !== owner_uid && !alreadyUnlocked) {
             setShowPasswordPrompt(true);
             setLoading(false);
@@ -337,6 +347,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
         return;
       }
 
+      // Mark successful unlock so the password prompt doesn't reappear on reload within this tab session
       sessionStorage.setItem(`share-access-${rid}`, "true");
       setShowPasswordPrompt(false);
       setPasswordInput("");
@@ -376,6 +387,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
       }
 
       setIsPrivate(false);
+      // Clear the unlock flag so if it's made private again visitors must re-enter the code
       sessionStorage.removeItem(`share-access-${rid}`);
     } catch (err) {
       console.error(err);
@@ -546,7 +558,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
     );
   }
 
-  // Main result display
+  // --- Main result display ---
   const assertionScores = data.assertionDetails.map(
     (d) => d.confidenceScore
   );
