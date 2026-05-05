@@ -83,21 +83,22 @@ deploy_backend_to_hf:
     - git config --global user.email "ivan@hanloth.com"
     - git config --global user.name "Ivan Hanloth"
   script:
-    # Clone Hugging Face Space repository
-    - git clone https://oauth2:${HUGGINGFACE_DEPLOY_TOKEN}@huggingface.co/spaces/IvanHanloth/CiteMe hf_space
+    # shallow clone 
+    - git clone --depth 1 https://oauth2:${HUGGINGFACE_DEPLOY_TOKEN}@huggingface.co/spaces/IvanHanloth/CiteMe hf_space
 
-    # async GitLab to Space
-    - rsync -av --delete --exclude='.git' ./ hf_space/
+    # exclude hf_space to avoid infinite recursive
+    - rsync -a --delete --exclude='.git' --exclude='hf_space' --exclude='.gitlab-ci.yml' ./ hf_space/
 
     # Commit and push
     - cd hf_space
     - git add .
     - git commit -m "Auto deploy from GitLab CI $(date)" || echo "No changes"
-    - git push https://oauth2:${HUGGINGFACE_DEPLOY_TOKEN}@huggingface.co/spaces/IvanHanloth/CiteMe HEAD:main
+    - git push origin main
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
 report_all:
   stage: report
+  image: alpine:latest
   script:
     - echo "The end"
