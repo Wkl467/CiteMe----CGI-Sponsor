@@ -11,7 +11,7 @@ export default defineConfig({
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      { text: 'Home', link: '/' },
+      { text: 'Home', link: '/../' },
       { text: 'User Manual', link: '/user-manual/01-introduction' },
       { text: 'Software Manual', link: '/software-manual/01-introduction' }
     ],
