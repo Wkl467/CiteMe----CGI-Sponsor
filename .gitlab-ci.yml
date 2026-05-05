@@ -87,7 +87,7 @@ deploy_backend_to_hf:
     - git clone --depth 1 https://oauth2:${HUGGINGFACE_DEPLOY_TOKEN}@huggingface.co/spaces/IvanHanloth/CiteMe hf_space
 
     # exclude hf_space to avoid infinite recursive
-    - rsync -a --delete --exclude='.git' --exclude='hf_space' --exclude='.gitlab-ci.yml' ./ hf_space/
+    - rsync -a --delete --exclude='.git' --exclude='hf_space' --exclude='.gitlab-ci.yml' --exclude='doc' --exclude='frontend' ./ hf_space/
 
     # Commit and push
     - cd hf_space
