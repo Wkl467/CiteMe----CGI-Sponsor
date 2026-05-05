@@ -1,7 +1,3 @@
-// GET /api/share/[share_code]
-// Retrieves a shared result row by its code.
-// The response includes a requiresPassword flag so the client can gate access
-// without exposing the hash itself.
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 

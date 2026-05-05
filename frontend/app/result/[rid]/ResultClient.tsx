@@ -1,7 +1,3 @@
-// ResultClient.tsx
-// Client component for the /result/[rid] page.
-// Handles three data paths: session cache → Supabase shared row → live API call.
-// Also manages share privacy controls (password protect / make public) for the owner.
 "use client";
 
 import * as React from "react";
@@ -124,8 +120,7 @@ function convertApiResponseToResultData(
         : "No evidence available",
   }));
 
-  // Walk the original text and split it into plain and assertion segments so
-  // the UI can colour-code only the spans that contain verified claims
+  // Split original text into plain and assertion segments for colour-coding
   const segments: SentenceSegment[] = [];
   let currentIndex = 0;
 
@@ -166,9 +161,7 @@ function convertApiResponseToResultData(
   };
 }
 
-// Stable per-browser identity stored in localStorage.
-// Used to determine whether the current visitor is the one who created the share,
-// without requiring an auth account.
+// Generates/retrieves a persistent browser-scoped ID to identify the result owner without auth
 function getOwnerUid() {
   const existing = localStorage.getItem("owner_uid");
   if (existing) return existing;
@@ -243,8 +236,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
           setIsOwner(storedOwnerUid === owner_uid);
           setIsPrivate(requiresPassword);
 
-          // Gate access: show password prompt unless the visitor is the owner
-          // or has already unlocked this share in the current session
+          // Show password prompt if private and not the owner or already unlocked this session
           if (requiresPassword && storedOwnerUid !== owner_uid && !alreadyUnlocked) {
             setShowPasswordPrompt(true);
             setLoading(false);
@@ -558,7 +550,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
     );
   }
 
-  // --- Main result display ---
+  // Main result display
   const assertionScores = data.assertionDetails.map(
     (d) => d.confidenceScore
   );

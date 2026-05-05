@@ -1,6 +1,3 @@
-// POST /api/share/privacy
-// Toggles privacy on an existing share. Only the original owner can change this.
-// Setting is_private=true stores a hashed password; false clears it (public access).
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
