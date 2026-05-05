@@ -57,6 +57,7 @@ interface ResultClientProps {
   rid: string;
 }
 
+// Round all scores to integers so the UI never shows decimals like 73.2%
 function normalizeResultData(resultData: ResultData): ResultData {
   return {
     ...resultData,
@@ -119,7 +120,7 @@ function convertApiResponseToResultData(
         : "No evidence available",
   }));
 
-  // Create segments by matching claims in original text
+  // Split original text into plain and assertion segments for colour-coding
   const segments: SentenceSegment[] = [];
   let currentIndex = 0;
 
@@ -160,7 +161,7 @@ function convertApiResponseToResultData(
   };
 }
 
-// Generate or retrieve a persistent owner UID for sharing purposes (session based)
+// Generates/retrieves a persistent browser-scoped ID to identify the result owner without auth
 function getOwnerUid() {
   const existing = localStorage.getItem("owner_uid");
   if (existing) return existing;
@@ -235,6 +236,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
           setIsOwner(storedOwnerUid === owner_uid);
           setIsPrivate(requiresPassword);
 
+          // Show password prompt if private and not the owner or already unlocked this session
           if (requiresPassword && storedOwnerUid !== owner_uid && !alreadyUnlocked) {
             setShowPasswordPrompt(true);
             setLoading(false);
@@ -337,6 +339,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
         return;
       }
 
+      // Mark successful unlock so the password prompt doesn't reappear on reload within this tab session
       sessionStorage.setItem(`share-access-${rid}`, "true");
       setShowPasswordPrompt(false);
       setPasswordInput("");
@@ -376,6 +379,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
       }
 
       setIsPrivate(false);
+      // Clear the unlock flag so if it's made private again visitors must re-enter the code
       sessionStorage.removeItem(`share-access-${rid}`);
     } catch (err) {
       console.error(err);

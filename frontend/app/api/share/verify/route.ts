@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Only fetch the hash — no need to expose the full row to this endpoint
     const { data, error } = await supabase
       .from("results_sharing")
       .select("password_hash, created_at")

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+// Service role bypasses RLS — only called server-side
 const supabase = createClient(
   process.env.SUPABASE_URL!,
   process.env.SUPABASE_SECRET_KEY!
@@ -19,6 +20,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Upsert so re-analysing the same result updates rather than errors
     const { data, error } = await supabase
       .from("results_sharing")
       .upsert(
@@ -30,7 +32,7 @@ export async function POST(req: NextRequest) {
             owner_uid,
           },
         ],
-        { onConflict: "share_code" }
+        { onConflict: "share_code" } // share_code is the unique key
       )
       .select()
       .maybeSingle();

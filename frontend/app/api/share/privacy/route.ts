@@ -7,6 +7,7 @@ const supabase = createClient(
   process.env.SUPABASE_SECRET_KEY!
 );
 
+// One-way hash — the plain-text password is never stored
 function hashPassword(password: string) {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
@@ -30,6 +31,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Fetch the existing row to verify ownership before allowing any change
     const { data: existing, error: fetchError } = await supabase
       .from("results_sharing")
       .select("share_id, share_code, owner_uid, password_hash, created_at")
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Prevent non-owners from locking or unlocking someone else's share
     if (existing.owner_uid !== owner_uid) {
       return NextResponse.json(
         { error: "Not authorized" },
@@ -52,6 +55,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // null password_hash means the share is public; a hash means it requires a code
     const updateData = is_private
       ? { password_hash: hashPassword(password) }
       : { password_hash: null };
