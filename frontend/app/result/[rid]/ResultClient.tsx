@@ -926,7 +926,7 @@ export default function ResultClient({ rid }: ResultClientProps) {
                   {detail.sources.map((source, idx) => (
                     <li key={idx} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400">
                       <span className="text-green-600 dark:text-green-400 mt-0.5">•</span>
-                      <span>{source}</span>
+                      <span className="break-all">{source}</span>
                     </li>
                   ))}
                 </ul>
