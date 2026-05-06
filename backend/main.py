@@ -119,7 +119,7 @@ async def handle_retrieval(message: RetrievalRequest):
             # Get the evidence.
             retrieved_refs = retrieval_result.get(claim_text, [])
             # let LLM scores
-            score_result = scoring.check_claim(claim_text, retrieved_refs)
+            score_result = scoring.check_claim(claim_text, retrieved_refs, whole_message=message.text)
 
             final_results.append(
                 ReferenceModel(
