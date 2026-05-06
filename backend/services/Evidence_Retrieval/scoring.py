@@ -124,7 +124,7 @@ def local_analyze(prompt: str, system_message: str) -> str:
 
 
 # LLM determines verdict and reasoning, system calculates confidence score.
-def check_claim(claim: str, references: List[Dict[str, str]]) -> Dict[str, any]:
+def check_claim(claim: str, references: List[Dict[str, str]], whole_message: str = "") -> Dict[str, any]:
     logger.info(f"Analyzing claim: '{claim[:100]}...'") if len(claim) > 100 else logger.info(f"Analyzing claim: '{claim}'")
     logger.info(f"Number of evidence snippets: {len(references)}")
     
@@ -163,21 +163,24 @@ def check_claim(claim: str, references: List[Dict[str, str]]) -> Dict[str, any]:
     SOURCES:
     {evidence_text}
 
+    FULL TEXT(JUST FOR CONTEXT REFERENCE, DONT JUSTIFY THIS): {whole_message}
+
     Your job: Rate how TRUE or FALSE the statement is on a scale from 0.00 to 1.00.
 
     CRITICAL INSTRUCTIONS FOR ANALYSIS (READ CAREFULLY):
     1. Look for semantic nuances (e.g., "first release" vs "first full release", or "v0.9" vs "v1.0"). Do not penalize a statement if it correctly refers to an initial/beta release just because a "High Quality" source only mentions the official 1.0 release later.
     2. Do not blindly trust one "High Quality" source if multiple "Medium Quality" sources provide specific, corroborating historical details that explain the discrepancy.
     3. If the statement contains obvious geographical or scientific absurdities (e.g., "Paris is located in South America"), strongly rate it as FALSE (0.00-0.09) and explain the geographical reality.
+    4. The sore should reasonable reflect the truthfulness of the claim and in the correct scale.
 
     TRUTH_SCORE scale:
-    - 0.90-1.00 = Statement is definitely TRUE
-    - 0.70-0.89 = Statement is mostly TRUE
-    - 0.51-0.69 = Statement is somewhat TRUE
-    - 0.50 = Uncertain
+    - 1.00 = Statement is definitely TRUE
+    - 0.80-0.99 = Statement is mostly TRUE
+    - 0.70-0.79 = Statement is somewhat TRUE
+    - 0.50-0.69 = Uncertain
     - 0.31-0.49 = Statement is somewhat FALSE
-    - 0.10-0.30 = Statement is mostly FALSE
-    - 0.00-0.09 = Statement is definitely FALSE
+    - 0.01-0.30 = Statement is mostly FALSE
+    - 0.00 = Statement is definitely FALSE
 
     Respond ONLY in this format:
     VERDICT: [True/False/Uncertain]

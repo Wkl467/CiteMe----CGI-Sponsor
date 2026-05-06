@@ -66,7 +66,7 @@ export function Footer() {
                         © 2025 Cite Me. All rights reserved.
                     </p>
                     <div className="flex gap-6 text-sm">
-                        <Link href="/privacy" className="text-gray-400 hover:text-green-400 transition">
+                        <Link href="/docs/user-manual/07-privacy.html" className="text-gray-400 hover:text-green-400 transition">
                             Privacy Policy
                         </Link>
                     </div>

@@ -1,4 +1,4 @@
-# 7. Data Gathering and Privacy
+# 7. Data Collection and Privacy
 
 ## 7.1 What Data Is Collected
 
