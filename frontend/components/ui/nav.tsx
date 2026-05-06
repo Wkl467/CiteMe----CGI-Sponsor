@@ -42,7 +42,7 @@ export function NavigationMenuDemo() {
                 asChild
                 className={`${navigationMenuTriggerStyle()} font-semibold`}
               >
-                <Link href="/docs/index.html">Docs</Link>
+                <Link href="/docs/index.html" target="_blank">Docs</Link>
               </NavigationMenuLink>
             </NavigationMenuItem>
           </NavigationMenuList>
